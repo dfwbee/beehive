@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "./styles/theme.css";
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #6A745C;
+    color: #F3EFE6;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-olive);
+    outline-offset: 3px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-architectural {
+  font-family: var(--font-sans);
+}
+
+.font-index {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-balance {
+  text-wrap: balance;
+}
+
+/* Subtle calm architectural coordinate grid */
+.architectural-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(36, 37, 34, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(36, 37, 34, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Clean hairline hover underline for nav & editorial links */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Subtle beige scrollbars for horizontal film strip */
+.film-strip-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(106, 116, 92, 0.45) rgba(36, 37, 34, 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .editorial-link::after {
+    transition: none;
+  }
+}

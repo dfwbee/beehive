@@ -1,0 +1,18 @@
+/* Calm Cream & Beige Design Tokens for BEE HIVE Studio */
+:root {
+  --bg-canvas: #F3EFE6;
+  --bg-surface: #EAE3D5;
+  --bg-surface-elevated: #E3DAC9;
+  --ink-primary: #242522;
+  --ink-secondary: #66635B;
+  --ink-muted: #868279;
+  --accent-olive: #6A745C;
+  --accent-olive-soft: #8A927C;
+  --accent-bronze: #8A7148;
+  --hairline: rgba(36, 37, 34, 0.11);
+  --hairline-strong: rgba(36, 37, 34, 0.22);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}

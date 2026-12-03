@@ -148,6 +148,139 @@ function appendJsonRecord<T>(filePath: string, record: T) {
   writeJsonArray(filePath, list.slice(0, 500));
 }
 
+type StoreKey = 'projects' | 'bookings' | 'enquiries';
+
+function getSupabaseConfig(): { url: string; key: string } | null {
+  const rawUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  const rawKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_KEY ||
+    ''
+  ).trim();
+
+  const clean = (val: string) =>
+    (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+    (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+      ? val.slice(1, -1).trim()
+      : val;
+
+  const url = clean(rawUrl);
+  const key = clean(rawKey);
+  if (!url || !key) return null;
+  return { url, key };
+}
+
+const SUPABASE_TABLE = 'bee_hive_store';
+
+async function supabaseReadRow<T>(key: StoreKey): Promise<{ found: boolean; data: T[] | null; error?: string }> {
+  const sb = getSupabaseConfig();
+  if (!sb) return { found: false, data: null };
+  try {
+    const res = await fetch(
+      `${sb.url}/rest/v1/${SUPABASE_TABLE}?key=eq.${encodeURIComponent(key)}&select=data`,
+      {
+        headers: {
+          apikey: sb.key,
+          Authorization: `Bearer ${sb.key}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(7000),
+      }
+    );
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      return { found: false, data: null, error: `HTTP ${res.status}: ${txt.slice(0, 200)}` };
+    }
+    const rows = (await res.json()) as Array<{ data?: unknown }>;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { found: false, data: null };
+    }
+    const payload = rows[0]?.data;
+    return { found: true, data: Array.isArray(payload) ? (payload as T[]) : [] };
+  } catch (err) {
+    return { found: false, data: null, error: err instanceof Error ? err.message : 'Network error' };
+  }
+}
+
+async function supabaseWriteRow<T>(key: StoreKey, data: T[]): Promise<void> {
+  const sb = getSupabaseConfig();
+  if (!sb) return;
+  const res = await fetch(
+    `${sb.url}/rest/v1/${SUPABASE_TABLE}?on_conflict=key`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: sb.key,
+        Authorization: `Bearer ${sb.key}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify([
+        {
+          key,
+          data,
+          updated_at: new Date().toISOString(),
+        },
+      ]),
+      signal: AbortSignal.timeout(8000),
+    }
+  );
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    if (txt.includes('PGRST205') || txt.includes('42P01') || txt.includes(SUPABASE_TABLE)) {
+      throw new Error(
+        `Supabase table "${SUPABASE_TABLE}" does not exist yet. Run the setup SQL in Supabase SQL Editor and retry.`
+      );
+    }
+    throw new Error(`Supabase save failed (HTTP ${res.status}): ${txt.slice(0, 180)}`);
+  }
+}
+
+async function readStoreArray<T>(key: StoreKey, localFile: string, fallbackSeed?: T[]): Promise<T[]> {
+  const sb = getSupabaseConfig();
+  if (sb) {
+    const result = await supabaseReadRow<T>(key);
+    if (result.found && result.data) {
+      return result.data;
+    }
+    if (!result.error && !result.found) {
+      const localData = readJsonArray<T>(localFile);
+      const seed = localData.length > 0 ? localData : fallbackSeed || [];
+      if (seed.length > 0) {
+        try {
+          await supabaseWriteRow(key, seed);
+        } catch {
+          // ignore initial seed write errors on read
+        }
+      }
+      return seed;
+    }
+  }
+  const local = readJsonArray<T>(localFile);
+  return local.length > 0 ? local : fallbackSeed || [];
+}
+
+async function writeStoreArray<T>(key: StoreKey, localFile: string, data: T[]): Promise<void> {
+  const sb = getSupabaseConfig();
+  if (sb) {
+    await supabaseWriteRow(key, data);
+  }
+  try {
+    writeJsonArray(localFile, data);
+  } catch {
+    // local cache write is best-effort when Supabase is primary
+  }
+}
+
+async function appendStoreRecord<T>(key: StoreKey, localFile: string, record: T): Promise<void> {
+  const current = await readStoreArray<T>(key, localFile);
+  const next = [record, ...current].slice(0, 500);
+  await writeStoreArray(key, localFile, next);
+}
+
 function readAdminAuthRecord(): AdminAuthRecord | null {
   try {
     const { adminAuthFile } = getDataPaths();
@@ -259,6 +392,9 @@ function sanitizeImageSrc(raw: unknown): string {
   if (val.startsWith('/') && !val.startsWith('//')) {
     return val;
   }
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(val) && val.length <= 1_800_000) {
+    return val;
+  }
   const parsed = sanitizeHttpUrl(val);
   return parsed ?? '/assets/aistudio/Screenshot_2026-11-30_at_10.14.14_aeb6292a.png';
 }
@@ -293,9 +429,9 @@ function getAiClient(): GoogleGenAI | null {
   });
 }
 
-function buildStudioContext(): string {
+async function buildStudioContext(): Promise<string> {
   const { projectsFile } = ensureDataFiles();
-  const projects = readJsonArray<ProjectItem>(projectsFile);
+  const projects = await readStoreArray<ProjectItem>('projects', projectsFile, defaultProjects);
   const liveLines = projects
     .filter((p) => p.status === 'live')
     .map((p) => `- ${p.title}${p.liveUrl ? ` (${p.liveUrl})` : ''}: ${p.shortDescription}`)
@@ -343,7 +479,7 @@ Instructions:
 export function createApiApp(): Express {
   const paths = ensureDataFiles();
   const app = express();
-  app.use(express.json({ limit: '6mb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   // Health check
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -351,9 +487,14 @@ export function createApiApp(): Express {
   });
 
   // Public Projects Read
-  app.get('/api/projects', (_req: Request, res: Response) => {
-    const projects = readJsonArray<ProjectItem>(paths.projectsFile);
-    res.json({ projects: projects.length > 0 ? projects : defaultProjects });
+  app.get('/api/projects', async (_req: Request, res: Response) => {
+    try {
+      const projects = await readStoreArray<ProjectItem>('projects', paths.projectsFile, defaultProjects);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ projects: projects.length > 0 ? projects : defaultProjects });
+    } catch {
+      res.json({ projects: defaultProjects });
+    }
   });
 
   // 1. Ask Hive AI Receptionist Endpoint
@@ -381,7 +522,13 @@ export function createApiApp(): Express {
         status: 'new',
         createdAt: new Date().toISOString(),
       };
-      appendJsonRecord(paths.enquiriesFile, record);
+      try {
+        await appendStoreRecord('enquiries', paths.enquiriesFile, record);
+      } catch (err) {
+        return res.status(500).json({
+          error: err instanceof Error ? err.message : 'Failed to save enquiry.',
+        });
+      }
       return res.json({
         saved: true,
         enquiryId: record.id,
@@ -409,11 +556,12 @@ export function createApiApp(): Express {
         .map((m) => `${m.role === 'user' ? 'Visitor' : 'Ask Hive'}: ${String(m.content).slice(0, 800)}`)
         .join('\n');
 
+      const systemInstruction = await buildStudioContext();
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: `${conversationText}\n\nRespond as Ask Hive to the visitor's latest message.`,
         config: {
-          systemInstruction: buildStudioContext(),
+          systemInstruction,
         },
       });
 
@@ -608,38 +756,79 @@ export function createApiApp(): Express {
     return res.json({ ok: true, token: createAdminToken() });
   });
 
-  // Admin: Upload Project Screenshot (safe confined write)
+  // Admin: Storage Persistence Diagnostics
+  app.get('/api/admin/storage-status', requireAdmin, async (_req: Request, res: Response) => {
+    const sb = getSupabaseConfig();
+    if (sb) {
+      const check = await supabaseReadRow<unknown>('projects');
+      if (check.error) {
+        return res.json({
+          persistent: false,
+          mode: 'supabase-error',
+          tableReady: false,
+          warning: check.error,
+        });
+      }
+      return res.json({ persistent: true, mode: 'supabase', tableReady: true });
+    }
+    const isLocalDisk = getDataDir() === PRIMARY_DATA_DIR;
+    return res.json({
+      persistent: isLocalDisk,
+      mode: isLocalDisk ? 'local-disk' : 'ephemeral-tmp',
+      tableReady: isLocalDisk,
+      warning: isLocalDisk
+        ? undefined
+        : 'Serverless temporary storage resets on refresh. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables to persist changes permanently.',
+    });
+  });
+
+  // Admin: Upload Project Screenshot (safe confined write locally, inline compressed data URI on serverless)
   app.post('/api/admin/upload', requireAdmin, (req: Request, res: Response) => {
     const { contentType, base64Data } = (req.body ?? {}) as {
       contentType?: string;
       base64Data?: string;
     };
 
-    const extMap: Record<string, string> = {
-      'image/png': '.png',
-      'image/jpeg': '.jpg',
-      'image/jpg': '.jpg',
-      'image/webp': '.webp',
+    const normalizedType = String(contentType || '').toLowerCase();
+    const extMap: Record<string, { ext: string; mime: string }> = {
+      'image/png': { ext: '.png', mime: 'image/png' },
+      'image/jpeg': { ext: '.jpg', mime: 'image/jpeg' },
+      'image/jpg': { ext: '.jpg', mime: 'image/jpeg' },
+      'image/webp': { ext: '.webp', mime: 'image/webp' },
     };
-    const ext = extMap[String(contentType || '').toLowerCase()];
-    if (!ext) {
+    const meta = extMap[normalizedType];
+    if (!meta) {
       return res.status(400).json({
         error: 'Unsupported image type. Please upload a PNG, JPG, or WebP screenshot.',
       });
     }
 
-    const cleanB64 = String(base64Data || '').replace(/^data:[^;]+;base64,/, '');
+    const cleanB64 = String(base64Data || '')
+      .replace(/^data:[^;]+;base64,/, '')
+      .replace(/\s+/g, '');
     if (!cleanB64) {
       return res.status(400).json({ error: 'Missing image data.' });
     }
 
     const buffer = Buffer.from(cleanB64, 'base64');
-    if (buffer.length === 0 || buffer.length > 4 * 1024 * 1024) {
-      return res.status(400).json({ error: 'Screenshot must be between 1 byte and 4 MB.' });
+    if (buffer.length === 0 || buffer.length > 3 * 1024 * 1024) {
+      return res.status(400).json({ error: 'Compressed screenshot must be under 3 MB.' });
     }
 
     const uploadsDir = getUploadsDir();
-    const safeFilename = `project-${crypto.randomUUID()}${ext}`;
+    // On read-only serverless hosts (e.g. Vercel), /tmp files vanish across CDN/containers.
+    // Return a compact data URI when compressed under 1.2 MB so it persists directly in the project record.
+    if (uploadsDir === FALLBACK_UPLOADS_DIR) {
+      const dataUri = `data:${meta.mime};base64,${cleanB64}`;
+      if (dataUri.length > 1_800_000) {
+        return res.status(400).json({
+          error: 'Screenshot is still too large after compression. Try a smaller image or paste an image URL.',
+        });
+      }
+      return res.status(201).json({ ok: true, url: dataUri });
+    }
+
+    const safeFilename = `project-${crypto.randomUUID()}${meta.ext}`;
     const targetPath = path.resolve(uploadsDir, safeFilename);
     if (!targetPath.startsWith(uploadsDir + path.sep)) {
       return res.status(400).json({ error: 'Invalid upload path.' });
@@ -650,12 +839,17 @@ export function createApiApp(): Express {
   });
 
   // Admin: Projects CRUD & Status Toggle (Currently Building <-> Live)
-  app.get('/api/admin/projects', requireAdmin, (_req: Request, res: Response) => {
-    const projects = readJsonArray<ProjectItem>(paths.projectsFile);
-    res.json({ projects });
+  app.get('/api/admin/projects', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const projects = await readStoreArray<ProjectItem>('projects', paths.projectsFile, defaultProjects);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ projects });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load projects.' });
+    }
   });
 
-  app.post('/api/admin/projects', requireAdmin, (req: Request, res: Response) => {
+  app.post('/api/admin/projects', requireAdmin, async (req: Request, res: Response) => {
     const body = (req.body ?? {}) as Partial<ProjectItem>;
     const title = String(body.title || '').trim().slice(0, 100);
     const category = String(body.category || '').trim().slice(0, 120);
@@ -667,177 +861,201 @@ export function createApiApp(): Express {
       });
     }
 
-    const existing = readJsonArray<ProjectItem>(paths.projectsFile);
-    const baseSlug = slugifyTitle(title) || `project-${Date.now()}`;
-    const slug = existing.some((p) => p.slug === baseSlug)
-      ? `${baseSlug}-${crypto.randomBytes(2).toString('hex')}`
-      : baseSlug;
+    try {
+      const existing = await readStoreArray<ProjectItem>('projects', paths.projectsFile, defaultProjects);
+      const baseSlug = slugifyTitle(title) || `project-${Date.now()}`;
+      const slug = existing.some((p) => p.slug === baseSlug)
+        ? `${baseSlug}-${crypto.randomBytes(2).toString('hex')}`
+        : baseSlug;
 
-    const status: ProjectStatus = body.status === 'in-development' ? 'in-development' : 'live';
-    const statusLabel = status === 'live' ? 'Live' : 'In development';
-    const safeLiveUrl = sanitizeHttpUrl(body.liveUrl);
-    const safeHeroImage = sanitizeImageSrc(body.heroImage);
+      const status: ProjectStatus = body.status === 'in-development' ? 'in-development' : 'live';
+      const statusLabel = status === 'live' ? 'Live' : 'In development';
+      const safeLiveUrl = sanitizeHttpUrl(body.liveUrl);
+      const safeHeroImage = sanitizeImageSrc(body.heroImage);
 
-    const technologies = Array.isArray(body.technologies)
-      ? body.technologies.map((t) => String(t).trim()).filter(Boolean).slice(0, 12)
-      : ['React & TypeScript', 'Tailwind CSS'];
+      const technologies = Array.isArray(body.technologies)
+        ? body.technologies.map((t) => String(t).trim()).filter(Boolean).slice(0, 12)
+        : ['React & TypeScript', 'Tailwind CSS'];
 
-    const implementedFeatures = Array.isArray(body.implementedFeatures)
-      ? body.implementedFeatures.map((f) => String(f).trim()).filter(Boolean).slice(0, 12)
-      : [shortDescription];
+      const implementedFeatures = Array.isArray(body.implementedFeatures)
+        ? body.implementedFeatures.map((f) => String(f).trim()).filter(Boolean).slice(0, 12)
+        : [shortDescription];
 
-    const plannedFeatures = Array.isArray(body.plannedFeatures)
-      ? body.plannedFeatures.map((f) => String(f).trim()).filter(Boolean).slice(0, 12)
-      : undefined;
+      const plannedFeatures = Array.isArray(body.plannedFeatures)
+        ? body.plannedFeatures.map((f) => String(f).trim()).filter(Boolean).slice(0, 12)
+        : undefined;
 
-    const newProject: ProjectItem = {
-      id: slug,
-      slug,
-      index: '01',
-      title,
-      category,
-      status,
-      statusLabel,
-      year: String(body.year || (status === 'live' ? new Date().getFullYear() : 'In Progress')).slice(
-        0,
-        30
-      ),
-      locationOrDomain: String(body.locationOrDomain || 'Nigeria / Web').trim().slice(0, 80),
-      shortDescription,
-      ...(safeLiveUrl ? { liveUrl: safeLiveUrl } : {}),
-      heroImage: safeHeroImage,
-      heroImageAlt: String(body.heroImageAlt || `${title} preview screenshot`).slice(0, 180),
-      paletteReference: ['#1F140E', '#F3E6D8', '#C68642'],
-      overview: String(body.overview || shortDescription).trim().slice(0, 2000),
-      problem: String(
-        body.problem ||
-          `${title} was built to replace fragmented manual workflows with a clean, purpose-built digital experience.`
-      )
-        .trim()
-        .slice(0, 2000),
-      objectives:
-        Array.isArray(body.objectives) && body.objectives.length > 0
-          ? body.objectives.map((o) => String(o).trim()).filter(Boolean)
-          : ['Deliver a clean, responsive user journey tailored to the client business.'],
-      role:
-        Array.isArray(body.role) && body.role.length > 0
-          ? body.role.map((r) => String(r).trim()).filter(Boolean)
-          : ['UI/UX Design & Full-Stack Engineering'],
-      designApproach: String(
-        body.designApproach || 'Editorial typography and calm visual hierarchy built for clarity.'
-      )
-        .trim()
-        .slice(0, 1200),
-      developmentApproach: String(
-        body.developmentApproach || 'Clean TypeScript architecture built for speed and maintainability.'
-      )
-        .trim()
-        .slice(0, 1200),
-      technologies,
-      implementedFeatures,
-      ...(status === 'in-development' && plannedFeatures?.length ? { plannedFeatures } : {}),
-      visualBreakdown: [
-        {
-          label: 'Core Architecture',
-          caption: 'Key system pillars shipped for this build.',
-          items: technologies.slice(0, 4),
-        },
-      ],
-    };
+      const newProject: ProjectItem = {
+        id: slug,
+        slug,
+        index: '01',
+        title,
+        category,
+        status,
+        statusLabel,
+        year: String(body.year || (status === 'live' ? new Date().getFullYear() : 'In Progress')).slice(
+          0,
+          30
+        ),
+        locationOrDomain: String(body.locationOrDomain || 'Nigeria / Web').trim().slice(0, 80),
+        shortDescription,
+        ...(safeLiveUrl ? { liveUrl: safeLiveUrl } : {}),
+        heroImage: safeHeroImage,
+        heroImageAlt: String(body.heroImageAlt || `${title} preview screenshot`).slice(0, 180),
+        paletteReference: ['#1F140E', '#F3E6D8', '#C68642'],
+        overview: String(body.overview || shortDescription).trim().slice(0, 2000),
+        problem: String(
+          body.problem ||
+            `${title} was built to replace fragmented manual workflows with a clean, purpose-built digital experience.`
+        )
+          .trim()
+          .slice(0, 2000),
+        objectives:
+          Array.isArray(body.objectives) && body.objectives.length > 0
+            ? body.objectives.map((o) => String(o).trim()).filter(Boolean)
+            : ['Deliver a clean, responsive user journey tailored to the client business.'],
+        role:
+          Array.isArray(body.role) && body.role.length > 0
+            ? body.role.map((r) => String(r).trim()).filter(Boolean)
+            : ['UI/UX Design & Full-Stack Engineering'],
+        designApproach: String(
+          body.designApproach || 'Editorial typography and calm visual hierarchy built for clarity.'
+        )
+          .trim()
+          .slice(0, 1200),
+        developmentApproach: String(
+          body.developmentApproach || 'Clean TypeScript architecture built for speed and maintainability.'
+        )
+          .trim()
+          .slice(0, 1200),
+        technologies,
+        implementedFeatures,
+        ...(status === 'in-development' && plannedFeatures?.length ? { plannedFeatures } : {}),
+        visualBreakdown: [
+          {
+            label: 'Core Architecture',
+            caption: 'Key system pillars shipped for this build.',
+            items: technologies.slice(0, 4),
+          },
+        ],
+      };
 
-    const updated = reindexProjects([newProject, ...existing]);
-    writeJsonArray(paths.projectsFile, updated);
-    return res.status(201).json({ ok: true, project: updated[0], projects: updated });
+      const updated = reindexProjects([newProject, ...existing]);
+      await writeStoreArray('projects', paths.projectsFile, updated);
+      return res.status(201).json({ ok: true, project: updated[0], projects: updated });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to save new project.',
+      });
+    }
   });
 
-  app.patch('/api/admin/projects/:id', requireAdmin, (req: Request, res: Response) => {
+  app.patch('/api/admin/projects/:id', requireAdmin, async (req: Request, res: Response) => {
     const id = req.params.id;
     const body = (req.body ?? {}) as Partial<ProjectItem>;
-    const existing = readJsonArray<ProjectItem>(paths.projectsFile);
-    const idx = existing.findIndex((p) => p.id === id);
 
-    if (idx === -1) {
-      return res.status(404).json({ error: 'Project not found.' });
-    }
+    try {
+      const existing = await readStoreArray<ProjectItem>('projects', paths.projectsFile, defaultProjects);
+      const idx = existing.findIndex((p) => p.id === id);
 
-    const current = existing[idx];
-    const nextStatus: ProjectStatus =
-      body.status === 'live' || body.status === 'in-development' ? body.status : current.status;
-
-    const updatedProject: ProjectItem = {
-      ...current,
-      ...(body.title !== undefined
-        ? { title: String(body.title).trim().slice(0, 100) || current.title }
-        : {}),
-      ...(body.category !== undefined
-        ? { category: String(body.category).trim().slice(0, 120) || current.category }
-        : {}),
-      ...(body.shortDescription !== undefined
-        ? {
-            shortDescription:
-              String(body.shortDescription).trim().slice(0, 400) || current.shortDescription,
-          }
-        : {}),
-      ...(body.locationOrDomain !== undefined
-        ? {
-            locationOrDomain:
-              String(body.locationOrDomain).trim().slice(0, 80) || current.locationOrDomain,
-          }
-        : {}),
-      ...(body.year !== undefined
-        ? { year: String(body.year).trim().slice(0, 30) || current.year }
-        : {}),
-      ...(body.overview !== undefined
-        ? { overview: String(body.overview).trim().slice(0, 2000) || current.overview }
-        : {}),
-      ...(body.heroImage !== undefined ? { heroImage: sanitizeImageSrc(body.heroImage) } : {}),
-      status: nextStatus,
-      statusLabel: nextStatus === 'live' ? 'Live' : 'In development',
-    };
-
-    if (body.liveUrl !== undefined) {
-      const sanitized = sanitizeHttpUrl(body.liveUrl);
-      if (sanitized) {
-        updatedProject.liveUrl = sanitized;
-      } else if (String(body.liveUrl).trim() === '') {
-        delete updatedProject.liveUrl;
+      if (idx === -1) {
+        return res.status(404).json({ error: 'Project not found.' });
       }
-    }
 
-    if (body.year === undefined) {
-      updatedProject.year =
-        nextStatus === 'live'
-          ? current.year === 'In Progress'
-            ? String(new Date().getFullYear())
-            : current.year
-          : 'In Progress';
-    }
+      const current = existing[idx];
+      const nextStatus: ProjectStatus =
+        body.status === 'live' || body.status === 'in-development' ? body.status : current.status;
 
-    existing[idx] = updatedProject;
-    const reindexed = reindexProjects(existing);
-    writeJsonArray(paths.projectsFile, reindexed);
-    return res.json({ ok: true, project: reindexed[idx], projects: reindexed });
+      const updatedProject: ProjectItem = {
+        ...current,
+        ...(body.title !== undefined
+          ? { title: String(body.title).trim().slice(0, 100) || current.title }
+          : {}),
+        ...(body.category !== undefined
+          ? { category: String(body.category).trim().slice(0, 120) || current.category }
+          : {}),
+        ...(body.shortDescription !== undefined
+          ? {
+              shortDescription:
+                String(body.shortDescription).trim().slice(0, 400) || current.shortDescription,
+            }
+          : {}),
+        ...(body.locationOrDomain !== undefined
+          ? {
+              locationOrDomain:
+                String(body.locationOrDomain).trim().slice(0, 80) || current.locationOrDomain,
+            }
+          : {}),
+        ...(body.year !== undefined
+          ? { year: String(body.year).trim().slice(0, 30) || current.year }
+          : {}),
+        ...(body.overview !== undefined
+          ? { overview: String(body.overview).trim().slice(0, 2000) || current.overview }
+          : {}),
+        ...(body.heroImage !== undefined ? { heroImage: sanitizeImageSrc(body.heroImage) } : {}),
+        status: nextStatus,
+        statusLabel: nextStatus === 'live' ? 'Live' : 'In development',
+      };
+
+      if (body.liveUrl !== undefined) {
+        const sanitized = sanitizeHttpUrl(body.liveUrl);
+        if (sanitized) {
+          updatedProject.liveUrl = sanitized;
+        } else if (String(body.liveUrl).trim() === '') {
+          delete updatedProject.liveUrl;
+        }
+      }
+
+      if (body.year === undefined) {
+        updatedProject.year =
+          nextStatus === 'live'
+            ? current.year === 'In Progress'
+              ? String(new Date().getFullYear())
+              : current.year
+            : 'In Progress';
+      }
+
+      existing[idx] = updatedProject;
+      const reindexed = reindexProjects(existing);
+      await writeStoreArray('projects', paths.projectsFile, reindexed);
+      return res.json({ ok: true, project: reindexed[idx], projects: reindexed });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to update project.',
+      });
+    }
   });
 
-  app.delete('/api/admin/projects/:id', requireAdmin, (req: Request, res: Response) => {
+  app.delete('/api/admin/projects/:id', requireAdmin, async (req: Request, res: Response) => {
     const id = req.params.id;
-    const existing = readJsonArray<ProjectItem>(paths.projectsFile);
-    const filtered = existing.filter((p) => p.id !== id);
-    if (filtered.length === existing.length) {
-      return res.status(404).json({ error: 'Project not found.' });
+    try {
+      const existing = await readStoreArray<ProjectItem>('projects', paths.projectsFile, defaultProjects);
+      const filtered = existing.filter((p) => p.id !== id);
+      if (filtered.length === existing.length) {
+        return res.status(404).json({ error: 'Project not found.' });
+      }
+      const reindexed = reindexProjects(filtered);
+      await writeStoreArray('projects', paths.projectsFile, reindexed);
+      return res.json({ ok: true, projects: reindexed });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to delete project.',
+      });
     }
-    const reindexed = reindexProjects(filtered);
-    writeJsonArray(paths.projectsFile, reindexed);
-    return res.json({ ok: true, projects: reindexed });
   });
 
   // Admin: Bookings & Transfers Management
-  app.get('/api/admin/bookings', requireAdmin, (_req: Request, res: Response) => {
-    const bookings = readJsonArray<Record<string, unknown>>(paths.bookingsFile);
-    res.json({ bookings });
+  app.get('/api/admin/bookings', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const bookings = await readStoreArray<Record<string, unknown>>('bookings', paths.bookingsFile, []);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ bookings });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load bookings.' });
+    }
   });
 
-  app.patch('/api/admin/bookings/:bookingId', requireAdmin, (req: Request, res: Response) => {
+  app.patch('/api/admin/bookings/:bookingId', requireAdmin, async (req: Request, res: Response) => {
     const bookingId = req.params.bookingId;
     const body = (req.body ?? {}) as {
       status?: string;
@@ -853,72 +1071,101 @@ export function createApiApp(): Express {
       'cancelled',
     ]);
 
-    const bookings = readJsonArray<Record<string, unknown>>(paths.bookingsFile);
-    const idx = bookings.findIndex((b) => b.bookingId === bookingId);
-    if (idx === -1) {
-      return res.status(404).json({ error: 'Booking record not found.' });
-    }
+    try {
+      const bookings = await readStoreArray<Record<string, unknown>>('bookings', paths.bookingsFile, []);
+      const idx = bookings.findIndex((b) => b.bookingId === bookingId);
+      if (idx === -1) {
+        return res.status(404).json({ error: 'Booking record not found.' });
+      }
 
-    const updated = { ...bookings[idx] };
-    if (body.status && allowedStatuses.has(body.status)) {
-      updated.status = body.status;
-    }
-    if (body.transferReference !== undefined) {
-      updated.transferReference = String(body.transferReference).trim().slice(0, 120);
-    }
-    if (body.adminNotes !== undefined) {
-      updated.adminNotes = String(body.adminNotes).trim().slice(0, 1000);
-    }
-    updated.updatedAt = new Date().toISOString();
+      const updated = { ...bookings[idx] };
+      if (body.status && allowedStatuses.has(body.status)) {
+        updated.status = body.status;
+      }
+      if (body.transferReference !== undefined) {
+        updated.transferReference = String(body.transferReference).trim().slice(0, 120);
+      }
+      if (body.adminNotes !== undefined) {
+        updated.adminNotes = String(body.adminNotes).trim().slice(0, 1000);
+      }
+      updated.updatedAt = new Date().toISOString();
 
-    bookings[idx] = updated;
-    writeJsonArray(paths.bookingsFile, bookings);
-    return res.json({ ok: true, booking: updated, bookings });
+      bookings[idx] = updated;
+      await writeStoreArray('bookings', paths.bookingsFile, bookings);
+      return res.json({ ok: true, booking: updated, bookings });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to update booking.',
+      });
+    }
   });
 
-  app.delete('/api/admin/bookings/:bookingId', requireAdmin, (req: Request, res: Response) => {
+  app.delete('/api/admin/bookings/:bookingId', requireAdmin, async (req: Request, res: Response) => {
     const bookingId = req.params.bookingId;
-    const bookings = readJsonArray<Record<string, unknown>>(paths.bookingsFile);
-    const filtered = bookings.filter((b) => b.bookingId !== bookingId);
-    if (filtered.length === bookings.length) {
-      return res.status(404).json({ error: 'Booking record not found.' });
+    try {
+      const bookings = await readStoreArray<Record<string, unknown>>('bookings', paths.bookingsFile, []);
+      const filtered = bookings.filter((b) => b.bookingId !== bookingId);
+      if (filtered.length === bookings.length) {
+        return res.status(404).json({ error: 'Booking record not found.' });
+      }
+      await writeStoreArray('bookings', paths.bookingsFile, filtered);
+      return res.json({ ok: true, bookings: filtered });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to delete booking.',
+      });
     }
-    writeJsonArray(paths.bookingsFile, filtered);
-    return res.json({ ok: true, bookings: filtered });
   });
 
   // Admin: Enquiries & Leads Management
-  app.get('/api/admin/enquiries', requireAdmin, (_req: Request, res: Response) => {
-    const enquiries = readJsonArray<Record<string, unknown>>(paths.enquiriesFile);
-    res.json({ enquiries });
+  app.get('/api/admin/enquiries', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const enquiries = await readStoreArray<Record<string, unknown>>('enquiries', paths.enquiriesFile, []);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ enquiries });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load enquiries.' });
+    }
   });
 
-  app.patch('/api/admin/enquiries/:id', requireAdmin, (req: Request, res: Response) => {
+  app.patch('/api/admin/enquiries/:id', requireAdmin, async (req: Request, res: Response) => {
     const id = req.params.id;
     const status = String((req.body as { status?: string })?.status || '');
     const allowed = new Set(['new', 'contacted', 'archived']);
     if (!allowed.has(status)) {
       return res.status(400).json({ error: 'Invalid status value.' });
     }
-    const enquiries = readJsonArray<Record<string, unknown>>(paths.enquiriesFile);
-    const idx = enquiries.findIndex((e) => e.id === id);
-    if (idx === -1) {
-      return res.status(404).json({ error: 'Enquiry not found.' });
+    try {
+      const enquiries = await readStoreArray<Record<string, unknown>>('enquiries', paths.enquiriesFile, []);
+      const idx = enquiries.findIndex((e) => e.id === id);
+      if (idx === -1) {
+        return res.status(404).json({ error: 'Enquiry not found.' });
+      }
+      enquiries[idx] = { ...enquiries[idx], status, updatedAt: new Date().toISOString() };
+      await writeStoreArray('enquiries', paths.enquiriesFile, enquiries);
+      return res.json({ ok: true, enquiries });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to update enquiry.',
+      });
     }
-    enquiries[idx] = { ...enquiries[idx], status, updatedAt: new Date().toISOString() };
-    writeJsonArray(paths.enquiriesFile, enquiries);
-    return res.json({ ok: true, enquiries });
   });
 
-  app.delete('/api/admin/enquiries/:id', requireAdmin, (req: Request, res: Response) => {
+  app.delete('/api/admin/enquiries/:id', requireAdmin, async (req: Request, res: Response) => {
     const id = req.params.id;
-    const enquiries = readJsonArray<Record<string, unknown>>(paths.enquiriesFile);
-    const filtered = enquiries.filter((e) => e.id !== id);
-    if (filtered.length === enquiries.length) {
-      return res.status(404).json({ error: 'Enquiry not found.' });
+    try {
+      const enquiries = await readStoreArray<Record<string, unknown>>('enquiries', paths.enquiriesFile, []);
+      const filtered = enquiries.filter((e) => e.id !== id);
+      if (filtered.length === enquiries.length) {
+        return res.status(404).json({ error: 'Enquiry not found.' });
+      }
+      await writeStoreArray('enquiries', paths.enquiriesFile, filtered);
+      return res.json({ ok: true, enquiries: filtered });
+    } catch (err) {
+      return res.status(500).json({
+        error: err instanceof Error ? err.message : 'Failed to delete enquiry.',
+      });
     }
-    writeJsonArray(paths.enquiriesFile, filtered);
-    return res.json({ ok: true, enquiries: filtered });
   });
 
   app.use('/assets/uploads', express.static(getUploadsDir()));

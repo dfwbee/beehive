@@ -81,6 +81,58 @@ function formatDate(iso: string): string {
   }
 }
 
+async function safeReadJson<T>(res: Response): Promise<T & { error?: string }> {
+  const text = await res.text();
+  if (!text) return {} as T & { error?: string };
+  try {
+    return JSON.parse(text) as T & { error?: string };
+  } catch {
+    return {
+      error: `Server returned non-JSON response (HTTP ${res.status}).`,
+    } as T & { error?: string };
+  }
+}
+
+async function compressScreenshot(
+  file: File
+): Promise<{ contentType: string; dataUrl: string }> {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read selected image file.'));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Could not decode selected image.'));
+    el.src = rawDataUrl;
+  });
+
+  const maxWidth = 1400;
+  const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+  const targetWidth = Math.max(1, Math.round(img.width * scale));
+  const targetHeight = Math.max(1, Math.round(img.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return { contentType: file.type, dataUrl: rawDataUrl };
+  }
+  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+  const webpDataUrl = canvas.toDataURL('image/webp', 0.82);
+  if (webpDataUrl.startsWith('data:image/webp') && webpDataUrl.length < 1_400_000) {
+    return { contentType: 'image/webp', dataUrl: webpDataUrl };
+  }
+
+  const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  return { contentType: 'image/jpeg', dataUrl: jpegDataUrl };
+}
+
 export function AdminPage() {
   useDocumentMeta({
     title: `Studio Admin — ${studioConfig.name}`,
@@ -107,6 +159,11 @@ export function AdminPage() {
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [storageStatus, setStorageStatus] = useState<{
+    persistent: boolean;
+    mode: string;
+    warning?: string;
+  } | null>(null);
 
   // Project filters & forms
   const [projectFilter, setProjectFilter] = useState<'all' | ProjectStatus>('all');
@@ -201,18 +258,19 @@ export function AdminPage() {
     if (!token) return;
     setLoadingData(true);
     try {
-      const [projRes, bookRes, enqRes] = await Promise.all([
+      const [projRes, bookRes, enqRes, storageRes] = await Promise.all([
         authFetch('/api/admin/projects'),
         authFetch('/api/admin/bookings'),
         authFetch('/api/admin/enquiries'),
+        authFetch('/api/admin/storage-status'),
       ]);
 
       if (projRes.ok) {
-        const d = (await projRes.json()) as { projects?: ProjectItem[] };
+        const d = await safeReadJson<{ projects?: ProjectItem[] }>(projRes);
         if (Array.isArray(d.projects)) setProjectsFromAdmin(d.projects);
       }
       if (bookRes.ok) {
-        const d = (await bookRes.json()) as { bookings?: BookingRecord[] };
+        const d = await safeReadJson<{ bookings?: BookingRecord[] }>(bookRes);
         const list = Array.isArray(d.bookings) ? d.bookings : [];
         setBookings(list);
         const editMap: Record<string, { status: string; transferReference: string; adminNotes: string }> = {};
@@ -226,8 +284,16 @@ export function AdminPage() {
         setBookingEdits(editMap);
       }
       if (enqRes.ok) {
-        const d = (await enqRes.json()) as { enquiries?: EnquiryRecord[] };
+        const d = await safeReadJson<{ enquiries?: EnquiryRecord[] }>(enqRes);
         setEnquiries(Array.isArray(d.enquiries) ? d.enquiries : []);
+      }
+      if (storageRes.ok) {
+        const s = await safeReadJson<{ persistent?: boolean; mode?: string; warning?: string }>(storageRes);
+        setStorageStatus({
+          persistent: Boolean(s.persistent),
+          mode: s.mode || 'unknown',
+          warning: s.warning,
+        });
       }
     } catch {
       setNotice({ type: 'err', text: 'Failed to load studio admin data.' });
@@ -301,44 +367,47 @@ export function AdminPage() {
     target: 'new' | 'edit'
   ) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       setNotice({ type: 'err', text: 'Please select a PNG, JPG, or WebP screenshot.' });
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      setNotice({ type: 'err', text: 'Screenshot must be under 4 MB.' });
+    if (file.size > 15 * 1024 * 1024) {
+      setNotice({ type: 'err', text: 'Screenshot must be under 15 MB.' });
       return;
     }
 
     setUploadingImage(true);
     setNotice(null);
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const result = String(reader.result || '');
-        const res = await authFetch('/api/admin/upload', {
-          method: 'POST',
-          body: JSON.stringify({ contentType: file.type, base64Data: result }),
-        });
-        const data = (await res.json()) as { url?: string; error?: string };
-        if (!res.ok || !data.url) {
-          setNotice({ type: 'err', text: data.error || 'Failed to upload screenshot.' });
-          return;
-        }
-        if (target === 'new') {
-          setNewProj((prev) => ({ ...prev, heroImage: data.url! }));
-        } else {
-          setEditProj((prev) => ({ ...prev, heroImage: data.url! }));
-        }
-        setNotice({ type: 'ok', text: 'Screenshot uploaded and linked.' });
-      } catch {
-        setNotice({ type: 'err', text: 'Upload failed. Please try again.' });
-      } finally {
-        setUploadingImage(false);
+    try {
+      const compressed = await compressScreenshot(file);
+      const res = await authFetch('/api/admin/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          contentType: compressed.contentType,
+          base64Data: compressed.dataUrl,
+        }),
+      });
+      const data = await safeReadJson<{ url?: string; error?: string }>(res);
+      if (!res.ok || !data.url) {
+        setNotice({ type: 'err', text: data.error || 'Failed to upload screenshot.' });
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      if (target === 'new') {
+        setNewProj((prev) => ({ ...prev, heroImage: data.url! }));
+      } else {
+        setEditProj((prev) => ({ ...prev, heroImage: data.url! }));
+      }
+      setNotice({ type: 'ok', text: 'Screenshot compressed, uploaded, and linked.' });
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Upload failed. Please try again.',
+      });
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const handleCreateProject = async (e: FormEvent) => {
@@ -354,65 +423,73 @@ export function AdminPage() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const res = await authFetch('/api/admin/projects', {
-      method: 'POST',
-      body: JSON.stringify({
-        title: newProj.title,
-        category: newProj.category,
-        status: newProj.status,
-        year: newProj.status === 'live' ? newProj.year || String(new Date().getFullYear()) : 'In Progress',
-        locationOrDomain: newProj.locationOrDomain,
-        liveUrl: newProj.liveUrl,
-        heroImage: newProj.heroImage,
-        shortDescription: newProj.shortDescription,
-        overview: newProj.overview || newProj.shortDescription,
-        technologies: technologies.length > 0 ? technologies : ['React & TypeScript'],
-        implementedFeatures:
-          implementedFeatures.length > 0 ? implementedFeatures : [newProj.shortDescription],
-      }),
-    });
+    try {
+      const res = await authFetch('/api/admin/projects', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: newProj.title,
+          category: newProj.category,
+          status: newProj.status,
+          year: newProj.status === 'live' ? newProj.year || String(new Date().getFullYear()) : 'In Progress',
+          locationOrDomain: newProj.locationOrDomain,
+          liveUrl: newProj.liveUrl,
+          heroImage: newProj.heroImage,
+          shortDescription: newProj.shortDescription,
+          overview: newProj.overview || newProj.shortDescription,
+          technologies: technologies.length > 0 ? technologies : ['React & TypeScript'],
+          implementedFeatures:
+            implementedFeatures.length > 0 ? implementedFeatures : [newProj.shortDescription],
+        }),
+      });
 
-    const data = (await res.json()) as { projects?: ProjectItem[]; error?: string };
-    if (!res.ok || !data.projects) {
-      setNotice({ type: 'err', text: data.error || 'Could not create project.' });
-      return;
+      const data = await safeReadJson<{ projects?: ProjectItem[]; error?: string }>(res);
+      if (!res.ok || !data.projects) {
+        setNotice({ type: 'err', text: data.error || 'Could not create project.' });
+        return;
+      }
+
+      setProjectsFromAdmin(data.projects);
+      setShowAddForm(false);
+      setNewProj({
+        title: '',
+        category: '',
+        status: 'in-development',
+        year: 'In Progress',
+        locationOrDomain: 'Nigeria / Web',
+        liveUrl: '',
+        heroImage: '/assets/aistudio/Screenshot_2026-11-30_at_13.50.55_85108c33.png',
+        shortDescription: '',
+        overview: '',
+        technologiesText: 'React, TypeScript, Tailwind CSS',
+        featuresText: '',
+      });
+      setNotice({ type: 'ok', text: 'New project added to portfolio.' });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while saving project. Please try again.' });
     }
-
-    setProjectsFromAdmin(data.projects);
-    setShowAddForm(false);
-    setNewProj({
-      title: '',
-      category: '',
-      status: 'in-development',
-      year: 'In Progress',
-      locationOrDomain: 'Nigeria / Web',
-      liveUrl: '',
-      heroImage: '/assets/aistudio/Screenshot_2026-11-30_at_13.50.55_85108c33.png',
-      shortDescription: '',
-      overview: '',
-      technologiesText: 'React, TypeScript, Tailwind CSS',
-      featuresText: '',
-    });
-    setNotice({ type: 'ok', text: 'New project added to portfolio.' });
   };
 
   const handleToggleProjectStatus = async (project: ProjectItem) => {
     setNotice(null);
     const nextStatus: ProjectStatus = project.status === 'live' ? 'in-development' : 'live';
-    const res = await authFetch(`/api/admin/projects/${project.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    const data = (await res.json()) as { projects?: ProjectItem[]; error?: string };
-    if (!res.ok || !data.projects) {
-      setNotice({ type: 'err', text: data.error || 'Failed to update project status.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/projects/${project.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      const data = await safeReadJson<{ projects?: ProjectItem[]; error?: string }>(res);
+      if (!res.ok || !data.projects) {
+        setNotice({ type: 'err', text: data.error || 'Failed to update project status.' });
+        return;
+      }
+      setProjectsFromAdmin(data.projects);
+      setNotice({
+        type: 'ok',
+        text: `${project.title} moved to ${nextStatus === 'live' ? 'Live Projects' : 'Currently Building'}.`,
+      });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while updating project status.' });
     }
-    setProjectsFromAdmin(data.projects);
-    setNotice({
-      type: 'ok',
-      text: `${project.title} moved to ${nextStatus === 'live' ? 'Live Projects' : 'Currently Building'}.`,
-    });
   };
 
   const startEditingProject = (project: ProjectItem) => {
@@ -431,89 +508,113 @@ export function AdminPage() {
 
   const handleSaveProjectEdit = async (id: string) => {
     setNotice(null);
-    const res = await authFetch(`/api/admin/projects/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(editProj),
-    });
-    const data = (await res.json()) as { projects?: ProjectItem[]; error?: string };
-    if (!res.ok || !data.projects) {
-      setNotice({ type: 'err', text: data.error || 'Could not update project.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/projects/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(editProj),
+      });
+      const data = await safeReadJson<{ projects?: ProjectItem[]; error?: string }>(res);
+      if (!res.ok || !data.projects) {
+        setNotice({ type: 'err', text: data.error || 'Could not update project.' });
+        return;
+      }
+      setProjectsFromAdmin(data.projects);
+      setEditingProjectId(null);
+      setNotice({ type: 'ok', text: 'Project details saved.' });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while saving project details.' });
     }
-    setProjectsFromAdmin(data.projects);
-    setEditingProjectId(null);
-    setNotice({ type: 'ok', text: 'Project details saved.' });
   };
 
   const handleDeleteProject = async (id: string) => {
     setNotice(null);
-    const res = await authFetch(`/api/admin/projects/${id}`, { method: 'DELETE' });
-    const data = (await res.json()) as { projects?: ProjectItem[]; error?: string };
-    if (!res.ok || !data.projects) {
-      setNotice({ type: 'err', text: data.error || 'Could not delete project.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/projects/${id}`, { method: 'DELETE' });
+      const data = await safeReadJson<{ projects?: ProjectItem[]; error?: string }>(res);
+      if (!res.ok || !data.projects) {
+        setNotice({ type: 'err', text: data.error || 'Could not delete project.' });
+        return;
+      }
+      setProjectsFromAdmin(data.projects);
+      setConfirmDeleteProjectId(null);
+      setNotice({ type: 'ok', text: 'Project removed from portfolio.' });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while removing project.' });
     }
-    setProjectsFromAdmin(data.projects);
-    setConfirmDeleteProjectId(null);
-    setNotice({ type: 'ok', text: 'Project removed from portfolio.' });
   };
 
   const handleUpdateBooking = async (bookingId: string) => {
     const draft = bookingEdits[bookingId];
     if (!draft) return;
     setNotice(null);
-    const res = await authFetch(`/api/admin/bookings/${bookingId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(draft),
-    });
-    const data = (await res.json()) as { bookings?: BookingRecord[]; error?: string };
-    if (!res.ok || !data.bookings) {
-      setNotice({ type: 'err', text: data.error || 'Could not update booking.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/bookings/${bookingId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(draft),
+      });
+      const data = await safeReadJson<{ bookings?: BookingRecord[]; error?: string }>(res);
+      if (!res.ok || !data.bookings) {
+        setNotice({ type: 'err', text: data.error || 'Could not update booking.' });
+        return;
+      }
+      setBookings(data.bookings);
+      setNotice({ type: 'ok', text: `Booking ${bookingId} updated.` });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while updating booking.' });
     }
-    setBookings(data.bookings);
-    setNotice({ type: 'ok', text: `Booking ${bookingId} updated.` });
   };
 
   const handleDeleteBooking = async (bookingId: string) => {
     setNotice(null);
-    const res = await authFetch(`/api/admin/bookings/${bookingId}`, { method: 'DELETE' });
-    const data = (await res.json()) as { bookings?: BookingRecord[]; error?: string };
-    if (!res.ok || !data.bookings) {
-      setNotice({ type: 'err', text: data.error || 'Could not delete booking.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/bookings/${bookingId}`, { method: 'DELETE' });
+      const data = await safeReadJson<{ bookings?: BookingRecord[]; error?: string }>(res);
+      if (!res.ok || !data.bookings) {
+        setNotice({ type: 'err', text: data.error || 'Could not delete booking.' });
+        return;
+      }
+      setBookings(data.bookings);
+      setConfirmDeleteBookingId(null);
+      setNotice({ type: 'ok', text: `Booking ${bookingId} deleted.` });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while deleting booking.' });
     }
-    setBookings(data.bookings);
-    setConfirmDeleteBookingId(null);
-    setNotice({ type: 'ok', text: `Booking ${bookingId} deleted.` });
   };
 
   const handleUpdateEnquiryStatus = async (id: string, status: 'new' | 'contacted' | 'archived') => {
     setNotice(null);
-    const res = await authFetch(`/api/admin/enquiries/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    const data = (await res.json()) as { enquiries?: EnquiryRecord[]; error?: string };
-    if (!res.ok || !data.enquiries) {
-      setNotice({ type: 'err', text: data.error || 'Could not update enquiry.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/enquiries/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      const data = await safeReadJson<{ enquiries?: EnquiryRecord[]; error?: string }>(res);
+      if (!res.ok || !data.enquiries) {
+        setNotice({ type: 'err', text: data.error || 'Could not update enquiry.' });
+        return;
+      }
+      setEnquiries(data.enquiries);
+      setNotice({ type: 'ok', text: `Enquiry ${id} marked as ${status}.` });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while updating enquiry.' });
     }
-    setEnquiries(data.enquiries);
-    setNotice({ type: 'ok', text: `Enquiry ${id} marked as ${status}.` });
   };
 
   const handleDeleteEnquiry = async (id: string) => {
     setNotice(null);
-    const res = await authFetch(`/api/admin/enquiries/${id}`, { method: 'DELETE' });
-    const data = (await res.json()) as { enquiries?: EnquiryRecord[]; error?: string };
-    if (!res.ok || !data.enquiries) {
-      setNotice({ type: 'err', text: data.error || 'Could not delete enquiry.' });
-      return;
+    try {
+      const res = await authFetch(`/api/admin/enquiries/${id}`, { method: 'DELETE' });
+      const data = await safeReadJson<{ enquiries?: EnquiryRecord[]; error?: string }>(res);
+      if (!res.ok || !data.enquiries) {
+        setNotice({ type: 'err', text: data.error || 'Could not delete enquiry.' });
+        return;
+      }
+      setEnquiries(data.enquiries);
+      setConfirmDeleteEnquiryId(null);
+      setNotice({ type: 'ok', text: `Enquiry ${id} deleted.` });
+    } catch {
+      setNotice({ type: 'err', text: 'Network error while deleting enquiry.' });
     }
-    setEnquiries(data.enquiries);
-    setConfirmDeleteEnquiryId(null);
-    setNotice({ type: 'ok', text: `Enquiry ${id} deleted.` });
   };
 
   const stats = useMemo(() => {
@@ -686,6 +787,22 @@ export function AdminPage() {
           </button>
         </div>
       </header>
+
+      {/* Persistent Storage Warning Banner when running on ephemeral serverless */}
+      {storageStatus && !storageStatus.persistent && (
+        <div
+          role="status"
+          className="border border-[#C68642]/45 bg-[#2A1C13]/90 p-5 text-xs text-[#F3E6D8] space-y-2"
+        >
+          <p className="font-index uppercase tracking-[0.12em] text-[#C68642]">
+            Temporary Storage Mode ({storageStatus.mode})
+          </p>
+          <p className="text-[#C9B19B] leading-relaxed">
+            {storageStatus.warning ||
+              'Changes saved here will reset after page reloads on serverless hosting until a persistent database is connected.'}
+          </p>
+        </div>
+      )}
 
       {/* Top Metrics */}
       <section className="grid grid-cols-1 md:grid-cols-3 border border-[#F3E6D8]/14 divide-y md:divide-y-0 md:divide-x divide-[#F3E6D8]/14 bg-[#2A1C13]/80">

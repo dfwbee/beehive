@@ -56,9 +56,33 @@ export function getUploadsDir(): string {
   return resolvedUploadsDir;
 }
 
-// Ephemeral fallback session signing secret if ADMIN_SESSION_SECRET env is unset
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+function getConfiguredEnvPasscode(): string | undefined {
+  const raw = process.env.ADMIN_PASSCODE?.trim();
+  if (!raw) return undefined;
+  if (
+    (raw.startsWith('"') && raw.endsWith('"') && raw.length >= 2) ||
+    (raw.startsWith("'") && raw.endsWith("'") && raw.length >= 2)
+  ) {
+    return raw.slice(1, -1).trim() || undefined;
+  }
+  return raw;
+}
+
+// Ephemeral fallback session signing secret if neither ADMIN_SESSION_SECRET nor ADMIN_PASSCODE is set
+const EPHEMERAL_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+
+function getSessionSecret(): string {
+  const explicit = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (explicit) return explicit;
+  const envPasscode = getConfiguredEnvPasscode();
+  if (envPasscode) {
+    return crypto
+      .createHmac('sha256', 'bee-hive-studio-session-v1')
+      .update(envPasscode)
+      .digest('hex');
+  }
+  return EPHEMERAL_SESSION_SECRET;
+}
 
 interface AdminAuthRecord {
   salt: string;
@@ -171,7 +195,7 @@ function createAdminToken(): string {
     'utf8'
   ).toString('base64url');
 
-  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
 
@@ -182,7 +206,7 @@ function verifyAdminToken(token: string): boolean {
   if (!payload || !sig) return false;
 
   const expectedSig = crypto
-    .createHmac('sha256', SESSION_SECRET)
+    .createHmac('sha256', getSessionSecret())
     .update(payload)
     .digest('base64url');
 
@@ -514,7 +538,7 @@ export function createApiApp(): Express {
   // =========================================================================
 
   app.get('/api/admin/auth/status', (_req: Request, res: Response) => {
-    const envPass = process.env.ADMIN_PASSCODE?.trim();
+    const envPass = getConfiguredEnvPasscode();
     const claimed = readAdminAuthRecord();
     const needsSetup = !envPass && !claimed;
     res.json({
@@ -525,7 +549,7 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/admin/auth/setup', (req: Request, res: Response) => {
-    const envPass = process.env.ADMIN_PASSCODE?.trim();
+    const envPass = getConfiguredEnvPasscode();
     if (envPass) {
       return res.status(403).json({
         error: 'Admin passcode is managed via server environment configuration.',
@@ -557,12 +581,12 @@ export function createApiApp(): Express {
   });
 
   app.post('/api/admin/auth/login', (req: Request, res: Response) => {
-    const password = String((req.body as { password?: string })?.password || '');
+    const password = String((req.body as { password?: string })?.password || '').trim();
     if (!password) {
       return res.status(400).json({ error: 'Please enter your admin password.' });
     }
 
-    const envPass = process.env.ADMIN_PASSCODE?.trim();
+    const envPass = getConfiguredEnvPasscode();
     if (envPass) {
       if (!verifyEnvPasscode(password, envPass)) {
         return res.status(401).json({ error: 'Incorrect admin password.' });

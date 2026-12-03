@@ -154,8 +154,14 @@ export function AdminPage() {
   useEffect(() => {
     let active = true;
     fetch('/api/admin/auth/status')
-      .then((res) => res.json())
-      .then((data: { needsSetup?: boolean; mode?: string }) => {
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return (await res.json()) as { needsSetup?: boolean; mode?: string };
+      })
+      .then((data) => {
         if (!active) return;
         setAuthStatus({
           checked: true,
@@ -165,7 +171,7 @@ export function AdminPage() {
       })
       .catch(() => {
         if (!active) return;
-        setAuthStatus({ checked: true, needsSetup: false, mode: 'claimed' });
+        setAuthStatus({ checked: true, needsSetup: false, mode: 'unavailable' });
       });
     return () => {
       active = false;
@@ -259,9 +265,24 @@ export function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: passwordInput }),
       });
-      const data = (await res.json()) as { token?: string; error?: string };
+      const contentType = res.headers.get('content-type') || '';
+      const rawText = await res.text();
+      let data: { token?: string; error?: string } = {};
+      if (contentType.includes('application/json') && rawText) {
+        try {
+          data = JSON.parse(rawText) as { token?: string; error?: string };
+        } catch {
+          data = {};
+        }
+      }
       if (!res.ok || !data.token) {
-        setAuthError(data.error || 'Authentication failed.');
+        if (res.status === 405) {
+          setAuthError(
+            'Admin API returned HTTP 405 (Method Not Allowed). Ensure the backend API routes (/api/*) are deployed and active on this domain.'
+          );
+          return;
+        }
+        setAuthError(data.error || `Authentication failed (HTTP ${res.status}).`);
         return;
       }
       setToken(data.token);
@@ -542,6 +563,14 @@ export function AdminPage() {
             <p className="font-index text-xs text-[#C9B19B]">Checking studio configuration…</p>
           ) : (
             <form onSubmit={handleAuthSubmit} className="space-y-4">
+              {authStatus.mode === 'unavailable' && (
+                <p
+                  role="alert"
+                  className="text-xs text-[#F2A399] bg-[#9C4130]/20 border border-[#E07A6B]/45 p-3"
+                >
+                  Backend studio API is not responding on this host. Ensure the full-stack server or serverless API routes are active and republished.
+                </p>
+              )}
               <div>
                 <label
                   htmlFor="admin-password"

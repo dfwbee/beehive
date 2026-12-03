@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
 import { AskHiveChat } from './components/AskHiveChat';
+import { CursorFollower } from './components/CursorFollower';
 import { ProjectsProvider } from './context/ProjectsContext';
 import { useScrollToTop } from './hooks/useScrollToTop';
 import { HomePage } from './pages/HomePage';
@@ -105,13 +106,14 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ProjectsProvider>
         <BrowserRouter>
-          <div className="min-h-screen flex flex-col bg-[#F3EFE6] text-[#242522]">
+          <div className="min-h-screen flex flex-col bg-[#1F140E] text-[#F3E6D8]">
             <Navbar />
             <main className="flex-1">
               <AnimatedRoutes />
             </main>
             <Footer />
             <AskHiveChat />
+            <CursorFollower />
           </div>
         </BrowserRouter>
       </ProjectsProvider>

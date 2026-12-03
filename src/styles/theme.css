@@ -1,16 +1,16 @@
-/* Calm Cream & Beige Design Tokens for BEE HIVE Studio */
+/* Warm Espresso, Walnut & Caramel Brown Design Tokens for BEE HIVE Studio */
 :root {
-  --bg-canvas: #F3EFE6;
-  --bg-surface: #EAE3D5;
-  --bg-surface-elevated: #E3DAC9;
-  --ink-primary: #242522;
-  --ink-secondary: #66635B;
-  --ink-muted: #868279;
-  --accent-olive: #6A745C;
-  --accent-olive-soft: #8A927C;
-  --accent-bronze: #8A7148;
-  --hairline: rgba(36, 37, 34, 0.11);
-  --hairline-strong: rgba(36, 37, 34, 0.22);
+  --bg-canvas: #1F140E;
+  --bg-surface: #2A1C13;
+  --bg-surface-elevated: #382519;
+  --ink-primary: #F3E6D8;
+  --ink-secondary: #C9B19B;
+  --ink-muted: #9E8168;
+  --accent-olive: #C68642;
+  --accent-olive-soft: #D4A373;
+  --accent-bronze: #D99B58;
+  --hairline: rgba(243, 230, 216, 0.13);
+  --hairline-strong: rgba(243, 230, 216, 0.24);
 
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;

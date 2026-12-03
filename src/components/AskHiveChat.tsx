@@ -115,21 +115,21 @@ export function AskHiveChat() {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-label="Ask Hive AI Receptionist"
-            className="mb-3 w-[min(92vw,390px)] bg-[#F3EFE6] border border-[#242522]/22 shadow-2xl flex flex-col max-h-[76vh]"
+            className="mb-3 w-[min(92vw,390px)] bg-[#1F140E] border border-[#F3E6D8]/22 shadow-2xl flex flex-col max-h-[76vh]"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 border-b border-[#242522]/12 flex items-center justify-between gap-3 bg-[#EAE3D5]">
+            <div className="px-4 py-3.5 border-b border-[#F3E6D8]/12 flex items-center justify-between gap-3 bg-[#2A1C13]">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#242522]">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F3E6D8]">
                   Ask Hive
                 </p>
-                <p className="text-[11px] text-[#66635B]">24/7 Studio Receptionist</p>
+                <p className="text-[11px] text-[#C9B19B]">24/7 Studio Receptionist</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setMode(mode === 'chat' ? 'lead' : 'chat')}
-                  className="px-2.5 py-1 text-[11px] font-index border border-[#242522]/20 text-[#242522] bg-[#F3EFE6] hover:border-[#6A745C] cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 text-[11px] font-index border border-[#F3E6D8]/22 text-[#F3E6D8] bg-[#1F140E] hover:border-[#C68642] cursor-pointer whitespace-nowrap"
                 >
                   {mode === 'chat' ? 'Leave Enquiry' : 'Back to Chat'}
                 </button>
@@ -137,7 +137,7 @@ export function AskHiveChat() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close Ask Hive chat"
-                  className="w-8 h-8 inline-flex items-center justify-center text-[#66635B] hover:text-[#242522] cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center text-[#C9B19B] hover:text-[#F3E6D8] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -153,13 +153,13 @@ export function AskHiveChat() {
                       key={idx}
                       className={`text-xs leading-relaxed p-3 border ${
                         m.role === 'user'
-                          ? 'ml-6 bg-[#242522] border-[#242522] text-[#F3EFE6]'
-                          : 'mr-4 bg-[#EAE3D5]/75 border-[#242522]/12 text-[#242522]'
+                          ? 'ml-6 bg-[#C68642] border-[#C68642] text-[#1F140E]'
+                          : 'mr-4 bg-[#2A1C13] border-[#F3E6D8]/14 text-[#F3E6D8]'
                       }`}
                     >
                       <span
                         className={`block font-index text-[10px] uppercase tracking-[0.1em] mb-1 ${
-                          m.role === 'user' ? 'text-[#EAE3D5]' : 'text-[#66635B]'
+                          m.role === 'user' ? 'text-[#1F140E]/80' : 'text-[#C68642]'
                         }`}
                       >
                         {m.role === 'user' ? 'You' : 'Ask Hive'}
@@ -168,7 +168,7 @@ export function AskHiveChat() {
                     </div>
                   ))}
                   {loading && (
-                    <div className="mr-4 bg-[#EAE3D5]/75 border border-[#242522]/12 p-3 text-xs text-[#66635B]">
+                    <div className="mr-4 bg-[#2A1C13] border border-[#F3E6D8]/14 p-3 text-xs text-[#C9B19B]">
                       Typing response...
                     </div>
                   )}
@@ -181,7 +181,7 @@ export function AskHiveChat() {
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="text-left text-[11px] px-2.5 py-1 bg-[#EAE3D5]/80 border border-[#242522]/12 text-[#66635B] hover:text-[#242522] hover:border-[#6A745C] transition-colors cursor-pointer"
+                      className="text-left text-[11px] px-2.5 py-1 bg-[#2A1C13] border border-[#F3E6D8]/14 text-[#C9B19B] hover:text-[#F3E6D8] hover:border-[#C68642] transition-colors cursor-pointer"
                     >
                       {prompt}
                     </button>
@@ -194,7 +194,7 @@ export function AskHiveChat() {
                     e.preventDefault();
                     sendMessage(input);
                   }}
-                  className="p-3 border-t border-[#242522]/12 flex items-center gap-2 bg-[#EAE3D5]/60"
+                  className="p-3 border-t border-[#F3E6D8]/12 flex items-center gap-2 bg-[#2A1C13]/85"
                 >
                   <input
                     type="text"
@@ -202,13 +202,13 @@ export function AskHiveChat() {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask about salon booking, prices..."
                     aria-label="Message Ask Hive"
-                    className="flex-1 px-3 py-2 text-xs bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] placeholder:text-[#66635B]/75 focus:outline-none focus:border-[#242522]"
+                    className="flex-1 px-3 py-2 text-xs bg-[#1F140E] border border-[#F3E6D8]/20 text-[#F3E6D8] placeholder:text-[#C9B19B]/70 focus:outline-none focus:border-[#C68642]"
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
                     aria-label="Send message"
-                    className="w-9 h-9 inline-flex items-center justify-center bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 inline-flex items-center justify-center bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] disabled:opacity-50 transition-colors cursor-pointer shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>
@@ -216,7 +216,7 @@ export function AskHiveChat() {
               </>
             ) : (
               <form onSubmit={handleLeadSubmit} className="p-4 space-y-3 overflow-y-auto">
-                <p className="text-xs text-[#66635B]">
+                <p className="text-xs text-[#C9B19B]">
                   Leave your contact details and project idea. Bibioluwa will reach out directly.
                 </p>
                 <input
@@ -225,7 +225,7 @@ export function AskHiveChat() {
                   value={leadName}
                   onChange={(e) => setLeadName(e.target.value)}
                   placeholder="Your name *"
-                  className="w-full px-3 py-2 text-xs bg-[#EAE3D5]/55 border border-[#242522]/18 text-[#242522]"
+                  className="w-full px-3 py-2 text-xs bg-[#2A1C13] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#C9B19B]/65"
                 />
                 <input
                   type="text"
@@ -233,24 +233,24 @@ export function AskHiveChat() {
                   value={leadContact}
                   onChange={(e) => setLeadContact(e.target.value)}
                   placeholder="WhatsApp number or email *"
-                  className="w-full px-3 py-2 text-xs bg-[#EAE3D5]/55 border border-[#242522]/18 text-[#242522]"
+                  className="w-full px-3 py-2 text-xs bg-[#2A1C13] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#C9B19B]/65"
                 />
                 <input
                   type="text"
                   value={leadBusiness}
                   onChange={(e) => setLeadBusiness(e.target.value)}
                   placeholder="Business type (e.g. Salon, Restaurant, Shop)"
-                  className="w-full px-3 py-2 text-xs bg-[#EAE3D5]/55 border border-[#242522]/18 text-[#242522]"
+                  className="w-full px-3 py-2 text-xs bg-[#2A1C13] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#C9B19B]/65"
                 />
                 <textarea
                   rows={3}
                   value={leadNotes}
                   onChange={(e) => setLeadNotes(e.target.value)}
                   placeholder="What do you want to build?"
-                  className="w-full px-3 py-2 text-xs bg-[#EAE3D5]/55 border border-[#242522]/18 text-[#242522]"
+                  className="w-full px-3 py-2 text-xs bg-[#2A1C13] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#C9B19B]/65"
                 />
                 {leadStatus && (
-                  <p className="text-xs text-[#242522] bg-[#EAE3D5] border border-[#6A745C]/40 p-2.5">
+                  <p className="text-xs text-[#F3E6D8] bg-[#2A1C13] border border-[#C68642]/50 p-2.5">
                     {leadStatus}
                   </p>
                 )}
@@ -258,14 +258,14 @@ export function AskHiveChat() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.06em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] transition-colors cursor-pointer"
                   >
                     {loading ? 'Saving...' : 'Submit Enquiry'}
                   </button>
                   <Link
                     to="/book"
                     onClick={() => setOpen(false)}
-                    className="inline-flex items-center gap-1 text-xs text-[#242522] hover:text-[#6A745C]"
+                    className="inline-flex items-center gap-1 text-xs text-[#F3E6D8] hover:text-[#C68642]"
                   >
                     <span>Or book slot</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -282,7 +282,7 @@ export function AskHiveChat() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="inline-flex items-center gap-2.5 px-4 py-3 bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] transition-colors shadow-lg font-semibold text-xs uppercase tracking-[0.08em] cursor-pointer"
+        className="inline-flex items-center gap-2.5 px-4 py-3 bg-[#C68642] text-[#1F140E] hover:bg-[#F3E6D8] border border-[#F3E6D8]/20 transition-colors shadow-lg font-semibold text-xs uppercase tracking-[0.08em] cursor-pointer"
       >
         <MessageSquare className="w-4 h-4" aria-hidden="true" />
         <span>{open ? 'Close Ask Hive' : 'Ask Hive'}</span>

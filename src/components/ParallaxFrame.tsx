@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { Layers } from 'lucide-react';
 
 interface ParallaxFrameProps {
@@ -21,8 +22,12 @@ export function ParallaxFrame({
   const [hasError, setHasError] = useState(false);
 
   return (
-    <div
-      className={`relative overflow-hidden bg-[#EAE3D5] border border-[#242522]/12 ${aspectClass} ${className}`}
+    <motion.div
+      initial={{ opacity: 0, clipPath: 'inset(6% 0 0 0)' }}
+      whileInView={{ opacity: 1, clipPath: 'inset(0% 0 0 0)' }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className={`relative overflow-hidden bg-[#2A1C13] border border-[#F3E6D8]/14 transition-colors duration-300 group-hover:border-[#C68642]/65 ${aspectClass} ${className}`}
     >
       {!hasError ? (
         <img
@@ -31,15 +36,15 @@ export function ParallaxFrame({
           loading={priority ? 'eager' : 'lazy'}
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
-          className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+          className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
         />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#F3EFE6] via-[#EAE3D5] to-[#E3DAC9]">
-          <Layers className="w-7 h-7 text-[#6A745C] mb-3" aria-hidden="true" />
-          <span className="font-editorial text-2xl text-[#242522]">{title}</span>
-          <span className="font-index text-xs text-[#66635B] mt-1">Visual Preview</span>
+        <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#1F140E] via-[#2A1C13] to-[#382519]">
+          <Layers className="w-7 h-7 text-[#C68642] mb-3" aria-hidden="true" />
+          <span className="font-editorial text-2xl text-[#F3E6D8]">{title}</span>
+          <span className="font-index text-xs text-[#C9B19B] mt-1">Visual Preview</span>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

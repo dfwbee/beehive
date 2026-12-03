@@ -522,16 +522,16 @@ export function AdminPage() {
   if (!token) {
     return (
       <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
-        <div className="max-w-lg mx-auto border border-[#242522]/15 bg-[#EAE3D5]/75 p-8 sm:p-10 space-y-6">
-          <div className="space-y-2 border-b border-[#242522]/12 pb-5">
-            <span className="font-index text-[11px] uppercase tracking-[0.14em] text-[#6A745C] flex items-center gap-2">
+        <div className="max-w-lg mx-auto border border-[#F3E6D8]/15 bg-[#2A1C13]/85 p-8 sm:p-10 space-y-6">
+          <div className="space-y-2 border-b border-[#F3E6D8]/12 pb-5">
+            <span className="font-index text-[11px] uppercase tracking-[0.14em] text-[#C68642] flex items-center gap-2">
               <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{studioConfig.name} · Studio Operations</span>
             </span>
-            <h1 className="font-editorial text-4xl text-[#242522]">
+            <h1 className="font-editorial text-4xl text-[#F3E6D8]">
               {authStatus.needsSetup ? 'Set Studio Admin Password' : 'Studio Admin Sign In'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#66635B] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#C9B19B] leading-relaxed">
               {authStatus.needsSetup
                 ? 'First-run setup: create an admin password (8+ characters) to lock this studio console, or configure ADMIN_PASSCODE in server Secrets.'
                 : 'Sign in to move projects between Currently Building and Live, add new builds, and verify logged Moniepoint transfers.'}
@@ -539,13 +539,13 @@ export function AdminPage() {
           </div>
 
           {!authStatus.checked ? (
-            <p className="font-index text-xs text-[#66635B]">Checking studio configuration…</p>
+            <p className="font-index text-xs text-[#C9B19B]">Checking studio configuration…</p>
           ) : (
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div>
                 <label
                   htmlFor="admin-password"
-                  className="block font-index text-[11px] uppercase tracking-[0.1em] text-[#66635B] mb-2"
+                  className="block font-index text-[11px] uppercase tracking-[0.1em] text-[#C9B19B] mb-2"
                 >
                   {authStatus.needsSetup ? 'Create Admin Password' : 'Admin Password'}
                 </label>
@@ -557,7 +557,7 @@ export function AdminPage() {
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Enter studio passcode"
-                  className="w-full bg-[#F3EFE6] border border-[#242522]/20 px-4 py-3 text-sm text-[#242522] focus:border-[#6A745C] focus:outline-none"
+                  className="w-full bg-[#1F140E] border border-[#F3E6D8]/20 px-4 py-3 text-sm text-[#F3E6D8] placeholder:text-[#9E8168] focus:border-[#C68642] focus:outline-none"
                 />
               </div>
 
@@ -565,7 +565,7 @@ export function AdminPage() {
                 <div>
                   <label
                     htmlFor="admin-password-confirm"
-                    className="block font-index text-[11px] uppercase tracking-[0.1em] text-[#66635B] mb-2"
+                    className="block font-index text-[11px] uppercase tracking-[0.1em] text-[#C9B19B] mb-2"
                   >
                     Confirm Password
                   </label>
@@ -577,13 +577,16 @@ export function AdminPage() {
                     value={confirmPasswordInput}
                     onChange={(e) => setConfirmPasswordInput(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/20 px-4 py-3 text-sm text-[#242522] focus:border-[#6A745C] focus:outline-none"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/20 px-4 py-3 text-sm text-[#F3E6D8] placeholder:text-[#9E8168] focus:border-[#C68642] focus:outline-none"
                   />
                 </div>
               )}
 
               {authError && (
-                <p role="alert" className="text-xs text-[#9C4130] bg-[#9C4130]/10 p-3">
+                <p
+                  role="alert"
+                  className="text-xs text-[#F2A399] bg-[#9C4130]/20 border border-[#E07A6B]/45 p-3"
+                >
                   {authError}
                 </p>
               )}
@@ -591,7 +594,7 @@ export function AdminPage() {
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] transition-colors cursor-pointer disabled:opacity-60"
               >
                 {authSubmitting
                   ? 'Verifying…'
@@ -602,10 +605,10 @@ export function AdminPage() {
             </form>
           )}
 
-          <div className="pt-2 border-t border-[#242522]/10">
+          <div className="pt-2 border-t border-[#F3E6D8]/10">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs text-[#66635B] hover:text-[#242522] transition-colors"
+              className="inline-flex items-center gap-2 text-xs text-[#C9B19B] hover:text-[#F3E6D8] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Return to public portfolio</span>
@@ -619,15 +622,15 @@ export function AdminPage() {
   return (
     <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 space-y-10">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#242522]/14">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#F3E6D8]/14">
         <div className="space-y-2">
-          <p className="font-index text-[11px] uppercase tracking-[0.14em] text-[#6A745C]">
+          <p className="font-index text-[11px] uppercase tracking-[0.14em] text-[#C68642]">
             {studioConfig.name} · Studio Control Room
           </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#242522] leading-[1.06]">
+          <h1 className="font-editorial text-4xl sm:text-5xl text-[#F3E6D8] leading-[1.06]">
             Projects, Transfers & Bookings
           </h1>
-          <p className="text-sm text-[#66635B]">
+          <p className="text-sm text-[#C9B19B]">
             Updates publish directly to the portfolio, Currently Building strip, and Work archive.
           </p>
         </div>
@@ -639,7 +642,7 @@ export function AdminPage() {
               void loadAdminWorkspace();
               void refreshProjects();
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.08em] border border-[#242522]/20 text-[#242522] hover:bg-[#EAE3D5] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.08em] border border-[#F3E6D8]/20 text-[#F3E6D8] hover:bg-[#2A1C13] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -647,7 +650,7 @@ export function AdminPage() {
           <button
             type="button"
             onClick={() => setToken(null)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.08em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.08em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -656,37 +659,37 @@ export function AdminPage() {
       </header>
 
       {/* Top Metrics */}
-      <section className="grid grid-cols-1 md:grid-cols-3 border border-[#242522]/14 divide-y md:divide-y-0 md:divide-x divide-[#242522]/14 bg-[#EAE3D5]/65">
+      <section className="grid grid-cols-1 md:grid-cols-3 border border-[#F3E6D8]/14 divide-y md:divide-y-0 md:divide-x divide-[#F3E6D8]/14 bg-[#2A1C13]/80">
         <div className="p-6 space-y-1">
-          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#66635B]">
+          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#C9B19B]">
             Portfolio Status
           </p>
-          <p className="font-editorial text-3xl text-[#242522]">
+          <p className="font-editorial text-3xl text-[#F3E6D8]">
             {stats.liveCount} Live · {stats.buildingCount} Building
           </p>
-          <p className="text-xs text-[#66635B]">{projects.length} total case studies indexed</p>
+          <p className="text-xs text-[#C9B19B]">{projects.length} total case studies indexed</p>
         </div>
 
         <div className="p-6 space-y-1">
-          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#66635B]">
+          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#C9B19B]">
             Transfers & Bookings Logged
           </p>
-          <p className="font-editorial text-3xl text-[#242522]">
+          <p className="font-editorial text-3xl text-[#F3E6D8]">
             {bookings.length} Logged ({stats.pendingBookings} Pending)
           </p>
-          <p className="text-xs text-[#6A745C] font-index">
+          <p className="text-xs text-[#C68642] font-index">
             Verified Deposits: {formatNaira(stats.verifiedDepositTotal)}
           </p>
         </div>
 
         <div className="p-6 space-y-1">
-          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#66635B]">
+          <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#C9B19B]">
             Enquiries & Ask Hive Leads
           </p>
-          <p className="font-editorial text-3xl text-[#242522]">
+          <p className="font-editorial text-3xl text-[#F3E6D8]">
             {enquiries.length} Total ({stats.newEnquiries} New)
           </p>
-          <p className="text-xs text-[#66635B]">Contact form & AI receptionist leads</p>
+          <p className="text-xs text-[#C9B19B]">Contact form & AI receptionist leads</p>
         </div>
       </section>
 
@@ -695,8 +698,8 @@ export function AdminPage() {
           role="status"
           className={`px-5 py-3.5 border text-xs flex items-center justify-between gap-4 ${
             notice.type === 'ok'
-              ? 'bg-[#6A745C]/12 border-[#6A745C]/40 text-[#242522]'
-              : 'bg-[#9C4130]/10 border-[#9C4130]/35 text-[#9C4130]'
+              ? 'bg-[#C68642]/15 border-[#C68642]/45 text-[#F3E6D8]'
+              : 'bg-[#9C4130]/20 border-[#E07A6B]/45 text-[#F2A399]'
           }`}
         >
           <span>{notice.text}</span>
@@ -711,7 +714,7 @@ export function AdminPage() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#242522]/12 pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#F3E6D8]/12 pb-4">
         {(
           [
             { id: 'projects', label: `Projects & Status (${projects.length})` },
@@ -727,8 +730,8 @@ export function AdminPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#242522] text-[#F3EFE6] border-[#242522]'
-                  : 'bg-[#EAE3D5]/70 text-[#66635B] border-[#242522]/14 hover:text-[#242522]'
+                  ? 'bg-[#C68642] text-[#1F140E] border-[#C68642]'
+                  : 'bg-[#2A1C13]/75 text-[#C9B19B] border-[#F3E6D8]/14 hover:text-[#F3E6D8]'
               }`}
             >
               {tab.label}
@@ -741,7 +744,7 @@ export function AdminPage() {
       {activeTab === 'projects' && (
         <section className="space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-1 bg-[#EAE3D5] p-1 border border-[#242522]/12">
+            <div className="inline-flex items-center gap-1 bg-[#2A1C13] p-1 border border-[#F3E6D8]/12">
               {(
                 [
                   { id: 'all', label: `All (${projects.length})` },
@@ -755,8 +758,8 @@ export function AdminPage() {
                   onClick={() => setProjectFilter(f.id)}
                   className={`px-4 py-2 text-xs font-medium cursor-pointer transition-colors ${
                     projectFilter === f.id
-                      ? 'bg-[#242522] text-[#F3EFE6]'
-                      : 'text-[#66635B] hover:text-[#242522]'
+                      ? 'bg-[#C68642] text-[#1F140E]'
+                      : 'text-[#C9B19B] hover:text-[#F3E6D8]'
                   }`}
                 >
                   {f.label}
@@ -767,7 +770,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={() => setShowAddForm((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-[0.08em] bg-[#6A745C] text-[#F3EFE6] hover:bg-[#242522] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-[0.08em] bg-[#C68642] text-[#1F140E] hover:bg-[#F3E6D8] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{showAddForm ? 'Close New Project Form' : 'Add New Project'}</span>
@@ -778,18 +781,18 @@ export function AdminPage() {
           {showAddForm && (
             <form
               onSubmit={handleCreateProject}
-              className="border border-[#242522]/18 bg-[#EAE3D5]/80 p-6 sm:p-8 space-y-6"
+              className="border border-[#F3E6D8]/18 bg-[#2A1C13]/90 p-6 sm:p-8 space-y-6"
             >
-              <div className="border-b border-[#242522]/12 pb-4">
-                <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#6A745C]">
+              <div className="border-b border-[#F3E6D8]/12 pb-4">
+                <p className="font-index text-[11px] uppercase tracking-[0.12em] text-[#C68642]">
                   New Studio Build
                 </p>
-                <h2 className="font-editorial text-3xl text-[#242522]">Add Project to Portfolio</h2>
+                <h2 className="font-editorial text-3xl text-[#F3E6D8]">Add Project to Portfolio</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Project Title *
                   </label>
                   <input
@@ -797,12 +800,12 @@ export function AdminPage() {
                     value={newProj.title}
                     onChange={(e) => setNewProj((p) => ({ ...p, title: e.target.value }))}
                     placeholder="e.g. Velvet Salon Lagos"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Category *
                   </label>
                   <input
@@ -810,12 +813,12 @@ export function AdminPage() {
                     value={newProj.category}
                     onChange={(e) => setNewProj((p) => ({ ...p, category: e.target.value }))}
                     placeholder="e.g. Booking & Deposit Platform"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Placement Status *
                   </label>
                   <select
@@ -828,7 +831,7 @@ export function AdminPage() {
                         year: status === 'live' ? String(new Date().getFullYear()) : 'In Progress',
                       }));
                     }}
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8]"
                   >
                     <option value="in-development">Currently Building (In Development)</option>
                     <option value="live">Live Project</option>
@@ -836,7 +839,7 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Live Website URL (Optional)
                   </label>
                   <input
@@ -844,42 +847,42 @@ export function AdminPage() {
                     value={newProj.liveUrl}
                     onChange={(e) => setNewProj((p) => ({ ...p, liveUrl: e.target.value }))}
                     placeholder="https://example.com"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Location / Domain
                   </label>
                   <input
                     value={newProj.locationOrDomain}
                     onChange={(e) => setNewProj((p) => ({ ...p, locationOrDomain: e.target.value }))}
                     placeholder="e.g. Lagos / Hospitality"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Year / Phase
                   </label>
                   <input
                     value={newProj.year}
                     onChange={(e) => setNewProj((p) => ({ ...p, year: e.target.value }))}
                     placeholder="2026 or In Progress"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                 <div className="md:col-span-8 space-y-3">
-                  <label className="block font-index text-[11px] uppercase text-[#66635B]">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B]">
                     Screenshot Upload or Image URL
                   </label>
                   <div className="flex flex-wrap gap-3 items-center">
-                    <label className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.06em] border border-[#242522]/25 bg-[#F3EFE6] hover:bg-[#E3DAC9] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.06em] border border-[#F3E6D8]/25 bg-[#1F140E] text-[#F3E6D8] hover:bg-[#382519] cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploadingImage ? 'Uploading…' : 'Upload PNG/JPG/WebP'}</span>
                       <input
@@ -893,12 +896,12 @@ export function AdminPage() {
                       value={newProj.heroImage}
                       onChange={(e) => setNewProj((p) => ({ ...p, heroImage: e.target.value }))}
                       placeholder="/assets/aistudio/... or https://..."
-                      className="flex-1 min-w-[220px] bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-xs font-index text-[#242522]"
+                      className="flex-1 min-w-[220px] bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-xs font-index text-[#F3E6D8] placeholder:text-[#9E8168]"
                     />
                   </div>
                 </div>
 
-                <div className="md:col-span-4 border border-[#242522]/12 bg-[#F3EFE6] aspect-[16/9] overflow-hidden">
+                <div className="md:col-span-4 border border-[#F3E6D8]/12 bg-[#1F140E] aspect-[16/9] overflow-hidden">
                   <img
                     src={newProj.heroImage}
                     alt="New project preview"
@@ -909,7 +912,7 @@ export function AdminPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Short Description *
                   </label>
                   <textarea
@@ -918,21 +921,21 @@ export function AdminPage() {
                     value={newProj.shortDescription}
                     onChange={(e) => setNewProj((p) => ({ ...p, shortDescription: e.target.value }))}
                     placeholder="Concise summary displayed on the portfolio cards."
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Technologies (Comma-separated)
                   </label>
                   <input
                     value={newProj.technologiesText}
                     onChange={(e) => setNewProj((p) => ({ ...p, technologiesText: e.target.value }))}
                     placeholder="React, Next.js, Supabase, Paystack"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522] mb-3"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168] mb-3"
                   />
-                  <label className="block font-index text-[11px] uppercase text-[#66635B] mb-1.5">
+                  <label className="block font-index text-[11px] uppercase text-[#C9B19B] mb-1.5">
                     Key Features (One per line, optional)
                   </label>
                   <textarea
@@ -940,7 +943,7 @@ export function AdminPage() {
                     value={newProj.featuresText}
                     onChange={(e) => setNewProj((p) => ({ ...p, featuresText: e.target.value }))}
                     placeholder="Appointment booking calendar&#10;Paystack deposit checkout"
-                    className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3.5 py-2.5 text-sm text-[#242522]"
+                    className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3.5 py-2.5 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                   />
                 </div>
               </div>
@@ -948,14 +951,14 @@ export function AdminPage() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <button
                   type="submit"
-                  className="px-6 py-3 text-xs font-semibold uppercase tracking-[0.08em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] transition-colors cursor-pointer"
+                  className="px-6 py-3 text-xs font-semibold uppercase tracking-[0.08em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] transition-colors cursor-pointer"
                 >
                   Publish Project
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="px-5 py-3 text-xs font-medium uppercase tracking-[0.08em] border border-[#242522]/20 text-[#66635B] hover:text-[#242522] cursor-pointer"
+                  className="px-5 py-3 text-xs font-medium uppercase tracking-[0.08em] border border-[#F3E6D8]/20 text-[#C9B19B] hover:text-[#F3E6D8] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -964,7 +967,7 @@ export function AdminPage() {
           )}
 
           {/* Projects List */}
-          <div className="border border-[#242522]/14 divide-y divide-[#242522]/12 bg-[#F3EFE6]">
+          <div className="border border-[#F3E6D8]/14 divide-y divide-[#F3E6D8]/12 bg-[#2A1C13]/55">
             {filteredProjects.map((project) => {
               const isEditing = editingProjectId === project.id;
               const isConfirmingDelete = confirmDeleteProjectId === project.id;
@@ -972,7 +975,7 @@ export function AdminPage() {
               return (
                 <div key={project.id} className="p-5 sm:p-6 space-y-4">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-2 aspect-[16/10] border border-[#242522]/12 bg-[#EAE3D5] overflow-hidden">
+                    <div className="lg:col-span-2 aspect-[16/10] border border-[#F3E6D8]/12 bg-[#1F140E] overflow-hidden">
                       <img
                         src={project.heroImage}
                         alt={project.heroImageAlt}
@@ -982,23 +985,23 @@ export function AdminPage() {
 
                     <div className="lg:col-span-5 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-3 text-xs">
-                        <span className="font-index text-[#66635B]">{project.index}</span>
+                        <span className="font-index text-[#C9B19B]">{project.index}</span>
                         <span
                           className={`font-index uppercase tracking-[0.08em] ${
-                            project.status === 'live' ? 'text-[#6A745C]' : 'text-[#8A7148]'
+                            project.status === 'live' ? 'text-[#C68642]' : 'text-[#D99B58]'
                           }`}
                         >
                           {project.status === 'live' ? 'Live Project' : 'Currently Building'}
                         </span>
-                        <span className="text-[#66635B]">{project.year}</span>
+                        <span className="text-[#C9B19B]">{project.year}</span>
                       </div>
-                      <h3 className="font-editorial text-2xl sm:text-3xl text-[#242522]">
+                      <h3 className="font-editorial text-2xl sm:text-3xl text-[#F3E6D8]">
                         {project.title}
                       </h3>
-                      <p className="text-xs text-[#66635B]">
+                      <p className="text-xs text-[#C9B19B]">
                         {project.category} · {project.locationOrDomain}
                       </p>
-                      <p className="text-xs text-[#66635B] line-clamp-2">
+                      <p className="text-xs text-[#C9B19B] line-clamp-2">
                         {project.shortDescription}
                       </p>
                     </div>
@@ -1009,8 +1012,8 @@ export function AdminPage() {
                         onClick={() => void handleToggleProjectStatus(project)}
                         className={`px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] border transition-colors cursor-pointer ${
                           project.status === 'live'
-                            ? 'border-[#8A7148]/50 text-[#8A7148] hover:bg-[#8A7148] hover:text-[#F3EFE6]'
-                            : 'border-[#6A745C]/60 bg-[#6A745C] text-[#F3EFE6] hover:bg-[#242522]'
+                            ? 'border-[#D99B58]/50 text-[#D99B58] hover:bg-[#D99B58] hover:text-[#1F140E]'
+                            : 'border-[#C68642]/60 bg-[#C68642] text-[#1F140E] hover:bg-[#F3E6D8]'
                         }`}
                       >
                         {project.status === 'live' ? 'Move to Currently Building' : 'Set as Live'}
@@ -1021,7 +1024,7 @@ export function AdminPage() {
                         onClick={() =>
                           isEditing ? setEditingProjectId(null) : startEditingProject(project)
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.06em] border border-[#242522]/20 text-[#242522] hover:bg-[#EAE3D5] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.06em] border border-[#F3E6D8]/20 text-[#F3E6D8] hover:bg-[#382519] cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>{isEditing ? 'Close' : 'Edit'}</span>
@@ -1029,7 +1032,7 @@ export function AdminPage() {
 
                       <Link
                         to={`/work/${project.slug}`}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.06em] border border-[#242522]/20 text-[#66635B] hover:text-[#242522]"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-[11px] font-medium uppercase tracking-[0.06em] border border-[#F3E6D8]/20 text-[#C9B19B] hover:text-[#F3E6D8]"
                       >
                         <span>View</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -1040,7 +1043,7 @@ export function AdminPage() {
                           type="button"
                           onClick={() => setConfirmDeleteProjectId(project.id)}
                           aria-label={`Delete ${project.title}`}
-                          className="p-2 border border-[#242522]/16 text-[#66635B] hover:text-[#9C4130] hover:border-[#9C4130]/40 cursor-pointer"
+                          className="p-2 border border-[#F3E6D8]/16 text-[#C9B19B] hover:text-[#F2A399] hover:border-[#E07A6B]/50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1049,14 +1052,14 @@ export function AdminPage() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteProject(project.id)}
-                            className="px-2.5 py-1.5 text-[11px] uppercase bg-[#9C4130] text-[#F3EFE6] cursor-pointer"
+                            className="px-2.5 py-1.5 text-[11px] uppercase bg-[#B84A39] text-[#F3E6D8] cursor-pointer"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteProjectId(null)}
-                            className="px-2.5 py-1.5 text-[11px] uppercase border border-[#242522]/20 text-[#66635B] cursor-pointer"
+                            className="px-2.5 py-1.5 text-[11px] uppercase border border-[#F3E6D8]/20 text-[#C9B19B] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -1066,20 +1069,20 @@ export function AdminPage() {
                   </div>
 
                   {isEditing && (
-                    <div className="pt-4 mt-4 border-t border-[#242522]/12 bg-[#EAE3D5]/60 p-5 space-y-4">
+                    <div className="pt-4 mt-4 border-t border-[#F3E6D8]/12 bg-[#1F140E]/75 p-5 space-y-4">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                          <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                          <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                             Title
                           </label>
                           <input
                             value={editProj.title}
                             onChange={(e) => setEditProj((p) => ({ ...p, title: e.target.value }))}
-                            className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-sm text-[#242522]"
+                            className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-sm text-[#F3E6D8]"
                           />
                         </div>
                         <div>
-                          <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                          <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                             Category
                           </label>
                           <input
@@ -1087,11 +1090,11 @@ export function AdminPage() {
                             onChange={(e) =>
                               setEditProj((p) => ({ ...p, category: e.target.value }))
                             }
-                            className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-sm text-[#242522]"
+                            className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-sm text-[#F3E6D8]"
                           />
                         </div>
                         <div>
-                          <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                          <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                             Live URL
                           </label>
                           <input
@@ -1100,14 +1103,14 @@ export function AdminPage() {
                               setEditProj((p) => ({ ...p, liveUrl: e.target.value }))
                             }
                             placeholder="https://..."
-                            className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-sm text-[#242522]"
+                            className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-sm text-[#F3E6D8] placeholder:text-[#9E8168]"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                          <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                             Short Description
                           </label>
                           <textarea
@@ -1116,15 +1119,15 @@ export function AdminPage() {
                             onChange={(e) =>
                               setEditProj((p) => ({ ...p, shortDescription: e.target.value }))
                             }
-                            className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-sm text-[#242522]"
+                            className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-sm text-[#F3E6D8]"
                           />
                         </div>
                         <div className="space-y-2">
-                          <label className="block font-index text-[10px] uppercase text-[#66635B]">
+                          <label className="block font-index text-[10px] uppercase text-[#C9B19B]">
                             Replace Screenshot
                           </label>
                           <div className="flex flex-wrap gap-2 items-center">
-                            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs border border-[#242522]/25 bg-[#F3EFE6] hover:bg-[#E3DAC9] cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs border border-[#F3E6D8]/25 bg-[#2A1C13] text-[#F3E6D8] hover:bg-[#382519] cursor-pointer">
                               <Upload className="w-3.5 h-3.5" />
                               <span>Upload File</span>
                               <input
@@ -1139,7 +1142,7 @@ export function AdminPage() {
                               onChange={(e) =>
                                 setEditProj((p) => ({ ...p, heroImage: e.target.value }))
                               }
-                              className="flex-1 min-w-[180px] bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-xs font-index text-[#242522]"
+                              className="flex-1 min-w-[180px] bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-xs font-index text-[#F3E6D8]"
                             />
                           </div>
                         </div>
@@ -1149,7 +1152,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => void handleSaveProjectEdit(project.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Save Changes</span>
@@ -1168,7 +1171,7 @@ export function AdminPage() {
       {activeTab === 'bookings' && (
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1 bg-[#EAE3D5] p-1 border border-[#242522]/12">
+            <div className="flex flex-wrap items-center gap-1 bg-[#2A1C13] p-1 border border-[#F3E6D8]/12">
               {[{ value: 'all', label: 'All Bookings' }, ...BOOKING_STATUS_OPTIONS].map((opt) => (
                 <button
                   key={opt.value}
@@ -1176,8 +1179,8 @@ export function AdminPage() {
                   onClick={() => setBookingFilter(opt.value)}
                   className={`px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                     bookingFilter === opt.value
-                      ? 'bg-[#242522] text-[#F3EFE6]'
-                      : 'text-[#66635B] hover:text-[#242522]'
+                      ? 'bg-[#C68642] text-[#1F140E]'
+                      : 'text-[#C9B19B] hover:text-[#F3E6D8]'
                   }`}
                 >
                   {opt.label}
@@ -1187,11 +1190,11 @@ export function AdminPage() {
           </div>
 
           {filteredBookings.length === 0 ? (
-            <div className="border border-[#242522]/14 bg-[#EAE3D5]/55 p-12 text-center space-y-2">
-              <p className="font-editorial text-2xl text-[#242522]">
+            <div className="border border-[#F3E6D8]/14 bg-[#2A1C13]/65 p-12 text-center space-y-2">
+              <p className="font-editorial text-2xl text-[#F3E6D8]">
                 No logged bookings or transfers yet.
               </p>
-              <p className="text-xs text-[#66635B]">
+              <p className="text-xs text-[#C9B19B]">
                 When clients submit manual Moniepoint transfer confirmations on /book, they appear
                 here for verification.
               </p>
@@ -1213,36 +1216,36 @@ export function AdminPage() {
                 return (
                   <div
                     key={booking.bookingId}
-                    className="border border-[#242522]/14 bg-[#EAE3D5]/55 p-6 space-y-5"
+                    className="border border-[#F3E6D8]/14 bg-[#2A1C13]/65 p-6 space-y-5"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#242522]/10 pb-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F3E6D8]/10 pb-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-3 text-xs">
-                          <span className="font-index font-semibold text-[#242522]">
+                          <span className="font-index font-semibold text-[#F3E6D8]">
                             {booking.bookingId}
                           </span>
-                          <span className="font-index text-[#66635B]">
+                          <span className="font-index text-[#C9B19B]">
                             {formatDate(booking.createdAt)}
                           </span>
-                          <span className="font-index uppercase tracking-[0.08em] text-[#6A745C]">
+                          <span className="font-index uppercase tracking-[0.08em] text-[#C68642]">
                             {booking.status.replace('_', ' ')}
                           </span>
                         </div>
-                        <h3 className="font-editorial text-3xl text-[#242522]">
+                        <h3 className="font-editorial text-3xl text-[#F3E6D8]">
                           {booking.name}{' '}
                           {booking.businessName && (
-                            <span className="text-xl text-[#66635B]">
+                            <span className="text-xl text-[#C9B19B]">
                               · {booking.businessName}
                             </span>
                           )}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-[#66635B]">
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-[#C9B19B]">
                           <span>{booking.email}</span>
                           <a
                             href={waHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[#6A745C] hover:text-[#242522] underline underline-offset-2"
+                            className="text-[#C68642] hover:text-[#F3E6D8] underline underline-offset-2"
                           >
                             WhatsApp: {booking.whatsapp}
                           </a>
@@ -1250,36 +1253,36 @@ export function AdminPage() {
                       </div>
 
                       <div className="text-left sm:text-right space-y-1">
-                        <span className="font-index text-[11px] uppercase tracking-[0.08em] text-[#66635B] block">
+                        <span className="font-index text-[11px] uppercase tracking-[0.08em] text-[#C9B19B] block">
                           {booking.packageName}
                         </span>
-                        <span className="font-editorial text-3xl text-[#242522] block">
+                        <span className="font-editorial text-3xl text-[#F3E6D8] block">
                           {formatNaira(booking.depositAmount)}{' '}
-                          <span className="text-sm font-sans text-[#66635B]">50% deposit</span>
+                          <span className="text-sm font-sans text-[#C9B19B]">50% deposit</span>
                         </span>
-                        <span className="font-index text-xs text-[#66635B] block">
+                        <span className="font-index text-xs text-[#C9B19B] block">
                           Total: {formatNaira(booking.packagePrice)} · Kickoff: {booking.kickoffDate}
                         </span>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
-                      <div className="md:col-span-4 bg-[#F3EFE6] border border-[#242522]/10 p-3.5 space-y-1">
-                        <span className="font-index uppercase text-[10px] text-[#66635B] block">
+                      <div className="md:col-span-4 bg-[#1F140E] border border-[#F3E6D8]/10 p-3.5 space-y-1">
+                        <span className="font-index uppercase text-[10px] text-[#C9B19B] block">
                           Moniepoint Sender
                         </span>
-                        <span className="text-sm text-[#242522] block">
+                        <span className="text-sm text-[#F3E6D8] block">
                           {booking.senderName || 'Not provided'}
                         </span>
                         {booking.notes && (
-                          <p className="text-xs text-[#66635B] pt-2 border-t border-[#242522]/10">
+                          <p className="text-xs text-[#C9B19B] pt-2 border-t border-[#F3E6D8]/10">
                             {booking.notes}
                           </p>
                         )}
                       </div>
 
                       <div className="md:col-span-3">
-                        <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                        <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                           Transfer Reference
                         </label>
                         <input
@@ -1294,12 +1297,12 @@ export function AdminPage() {
                             }))
                           }
                           placeholder="Moniepoint ref / session ID"
-                          className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-xs font-index text-[#242522]"
+                          className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-xs font-index text-[#F3E6D8] placeholder:text-[#9E8168]"
                         />
                       </div>
 
                       <div className="md:col-span-3">
-                        <label className="block font-index text-[10px] uppercase text-[#66635B] mb-1">
+                        <label className="block font-index text-[10px] uppercase text-[#C9B19B] mb-1">
                           Verification Status
                         </label>
                         <select
@@ -1313,7 +1316,7 @@ export function AdminPage() {
                               },
                             }))
                           }
-                          className="w-full bg-[#F3EFE6] border border-[#242522]/18 px-3 py-2 text-xs text-[#242522]"
+                          className="w-full bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-xs text-[#F3E6D8]"
                         >
                           {BOOKING_STATUS_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1327,7 +1330,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => void handleUpdateBooking(booking.bookingId)}
-                          className="flex-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] cursor-pointer"
+                          className="flex-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] cursor-pointer"
                         >
                           Save
                         </button>
@@ -1336,7 +1339,7 @@ export function AdminPage() {
                             type="button"
                             onClick={() => setConfirmDeleteBookingId(booking.bookingId)}
                             aria-label={`Delete booking ${booking.bookingId}`}
-                            className="p-2 border border-[#242522]/18 text-[#66635B] hover:text-[#9C4130] cursor-pointer"
+                            className="p-2 border border-[#F3E6D8]/18 text-[#C9B19B] hover:text-[#F2A399] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1344,7 +1347,7 @@ export function AdminPage() {
                           <button
                             type="button"
                             onClick={() => void handleDeleteBooking(booking.bookingId)}
-                            className="px-2.5 py-2 text-[11px] uppercase bg-[#9C4130] text-[#F3EFE6] cursor-pointer"
+                            className="px-2.5 py-2 text-[11px] uppercase bg-[#B84A39] text-[#F3E6D8] cursor-pointer"
                           >
                             Confirm
                           </button>
@@ -1362,7 +1365,7 @@ export function AdminPage() {
       {/* TAB 3: ENQUIRIES & LEADS */}
       {activeTab === 'enquiries' && (
         <section className="space-y-6">
-          <div className="inline-flex items-center gap-1 bg-[#EAE3D5] p-1 border border-[#242522]/12">
+          <div className="inline-flex items-center gap-1 bg-[#2A1C13] p-1 border border-[#F3E6D8]/12">
             {(['all', 'new', 'contacted', 'archived'] as const).map((status) => (
               <button
                 key={status}
@@ -1370,8 +1373,8 @@ export function AdminPage() {
                 onClick={() => setEnquiryFilter(status)}
                 className={`px-4 py-2 text-xs font-medium uppercase tracking-[0.06em] cursor-pointer ${
                   enquiryFilter === status
-                    ? 'bg-[#242522] text-[#F3EFE6]'
-                    : 'text-[#66635B] hover:text-[#242522]'
+                    ? 'bg-[#C68642] text-[#1F140E]'
+                    : 'text-[#C9B19B] hover:text-[#F3E6D8]'
                 }`}
               >
                 {status}
@@ -1380,14 +1383,14 @@ export function AdminPage() {
           </div>
 
           {filteredEnquiries.length === 0 ? (
-            <div className="border border-[#242522]/14 bg-[#EAE3D5]/55 p-12 text-center space-y-2">
-              <p className="font-editorial text-2xl text-[#242522]">No enquiries found.</p>
-              <p className="text-xs text-[#66635B]">
+            <div className="border border-[#F3E6D8]/14 bg-[#2A1C13]/65 p-12 text-center space-y-2">
+              <p className="font-editorial text-2xl text-[#F3E6D8]">No enquiries found.</p>
+              <p className="text-xs text-[#C9B19B]">
                 Submissions from the Contact form and Ask Hive receptionist appear here.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#242522]/12 border border-[#242522]/14 bg-[#F3EFE6]">
+            <div className="divide-y divide-[#F3E6D8]/12 border border-[#F3E6D8]/14 bg-[#2A1C13]/55">
               {filteredEnquiries.map((item) => {
                 const status = item.status || 'new';
                 const isConfirming = confirmDeleteEnquiryId === item.id;
@@ -1397,28 +1400,28 @@ export function AdminPage() {
                     className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
                   >
                     <div className="lg:col-span-3 space-y-1">
-                      <span className="font-index text-[11px] uppercase text-[#6A745C] block">
+                      <span className="font-index text-[11px] uppercase text-[#C68642] block">
                         {item.id} · {item.source === 'ask-hive-chatbot' ? 'Ask Hive' : 'Contact'}
                       </span>
-                      <h3 className="font-editorial text-2xl text-[#242522]">{item.name}</h3>
-                      <p className="text-xs text-[#66635B] break-all">
+                      <h3 className="font-editorial text-2xl text-[#F3E6D8]">{item.name}</h3>
+                      <p className="text-xs text-[#C9B19B] break-all">
                         {item.email || item.contact}
                       </p>
-                      <p className="font-index text-[11px] text-[#66635B]">
+                      <p className="font-index text-[11px] text-[#C9B19B]">
                         {formatDate(item.createdAt)}
                       </p>
                     </div>
 
-                    <div className="lg:col-span-6 space-y-2 text-sm text-[#242522]">
+                    <div className="lg:col-span-6 space-y-2 text-sm text-[#F3E6D8]">
                       {(item.company || item.businessType || item.projectType || item.budget) && (
-                        <div className="flex flex-wrap gap-3 font-index text-[11px] text-[#66635B]">
+                        <div className="flex flex-wrap gap-3 font-index text-[11px] text-[#C9B19B]">
                           {item.company && <span>Company: {item.company}</span>}
                           {item.businessType && <span>Type: {item.businessType}</span>}
                           {item.projectType && <span>Scope: {item.projectType}</span>}
                           {item.budget && <span>Budget: {item.budget}</span>}
                         </div>
                       )}
-                      <p className="text-sm text-[#66635B] leading-relaxed">
+                      <p className="text-sm text-[#C9B19B] leading-relaxed">
                         {item.description || item.notes || 'No extra notes provided.'}
                       </p>
                     </div>
@@ -1432,7 +1435,7 @@ export function AdminPage() {
                             e.target.value as 'new' | 'contacted' | 'archived'
                           )
                         }
-                        className="bg-[#EAE3D5] border border-[#242522]/18 px-3 py-2 text-xs text-[#242522]"
+                        className="bg-[#1F140E] border border-[#F3E6D8]/18 px-3 py-2 text-xs text-[#F3E6D8]"
                       >
                         <option value="new">New</option>
                         <option value="contacted">Contacted</option>
@@ -1444,7 +1447,7 @@ export function AdminPage() {
                           type="button"
                           onClick={() => setConfirmDeleteEnquiryId(item.id)}
                           aria-label={`Delete enquiry ${item.id}`}
-                          className="p-2 border border-[#242522]/18 text-[#66635B] hover:text-[#9C4130] cursor-pointer"
+                          className="p-2 border border-[#F3E6D8]/18 text-[#C9B19B] hover:text-[#F2A399] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1452,7 +1455,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => void handleDeleteEnquiry(item.id)}
-                          className="px-2.5 py-2 text-[11px] uppercase bg-[#9C4130] text-[#F3EFE6] cursor-pointer"
+                          className="px-2.5 py-2 text-[11px] uppercase bg-[#B84A39] text-[#F3E6D8] cursor-pointer"
                         >
                           Confirm
                         </button>

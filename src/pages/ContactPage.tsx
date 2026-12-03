@@ -172,12 +172,12 @@ export function ContactPage() {
   return (
     <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 lg:py-24">
       {/* Header */}
-      <header className="space-y-6 pb-14 border-b border-[#242522]/12">
+      <header className="space-y-6 pb-14 border-b border-[#F3E6D8]/12">
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="font-index text-[11px] tracking-[0.14em] uppercase text-[#6A745C]"
+          className="font-index text-[11px] tracking-[0.14em] uppercase text-[#C68642]"
         >
           Project Enquiry · {studioConfig.availability}
         </motion.p>
@@ -187,17 +187,17 @@ export function ContactPage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-8 font-editorial text-5xl sm:text-6xl lg:text-7xl text-[#242522] leading-[1.03] editorial-balance"
+            className="lg:col-span-8 font-editorial text-5xl sm:text-6xl lg:text-7xl text-[#F3E6D8] leading-[1.03] editorial-balance"
           >
             Let’s build something{' '}
-            <span className="italic text-[#6A745C] font-normal">substantial</span>.
+            <span className="italic text-[#C68642] font-normal">substantial</span>.
           </motion.h1>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-4 text-sm sm:text-base text-[#66635B] leading-relaxed"
+            className="lg:col-span-4 text-sm sm:text-base text-[#C9B19B] leading-relaxed"
           >
             Tell {studioConfig.principalName} about your business, what you want to launch, and your
             ideal timeline.
@@ -210,30 +210,30 @@ export function ContactPage() {
         {/* Left: Direct Channels */}
         <aside className="lg:col-span-4 space-y-10">
           <Reveal>
-            <div className="space-y-4 pb-8 border-b border-[#242522]/12">
-              <h2 className="font-index text-xs tracking-[0.14em] uppercase text-[#6A745C]">
+            <div className="space-y-4 pb-8 border-b border-[#F3E6D8]/12">
+              <h2 className="font-index text-xs tracking-[0.14em] uppercase text-[#C68642]">
                 Direct Channels
               </h2>
 
               <div className="space-y-4 pt-2">
                 <div className="space-y-1">
-                  <span className="text-xs text-[#66635B] block">Email</span>
+                  <span className="text-xs text-[#C9B19B] block">Email</span>
                   <div className="flex items-center gap-3 flex-wrap">
                     <a
                       href={`mailto:${studioConfig.email}`}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-[#242522] hover:text-[#6A745C] transition-colors break-all"
+                      className="inline-flex items-center gap-2 text-sm font-medium text-[#F3E6D8] hover:text-[#C68642] transition-colors break-all"
                     >
-                      <Mail className="w-4 h-4 shrink-0 text-[#6A745C]" aria-hidden="true" />
+                      <Mail className="w-4 h-4 shrink-0 text-[#C68642]" aria-hidden="true" />
                       <span>{studioConfig.email}</span>
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-1 text-xs font-index text-[#66635B] hover:text-[#242522] border border-[#242522]/18 px-2.5 py-1 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-index text-[#C9B19B] hover:text-[#F3E6D8] border border-[#F3E6D8]/18 px-2.5 py-1 transition-colors cursor-pointer"
                     >
                       {copiedEmail ? (
                         <>
-                          <Check className="w-3 h-3 text-[#6A745C]" aria-hidden="true" />
+                          <Check className="w-3 h-3 text-[#C68642]" aria-hidden="true" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -247,14 +247,14 @@ export function ContactPage() {
                 </div>
 
                 <div className="space-y-1 pt-2">
-                  <span className="text-xs text-[#66635B] block">WhatsApp</span>
+                  <span className="text-xs text-[#C9B19B] block">WhatsApp</span>
                   <a
                     href={studioConfig.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[#242522] hover:text-[#6A745C] transition-colors"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#F3E6D8] hover:text-[#C68642] transition-colors"
                   >
-                    <MessageSquare className="w-4 h-4 shrink-0 text-[#6A745C]" aria-hidden="true" />
+                    <MessageSquare className="w-4 h-4 shrink-0 text-[#C68642]" aria-hidden="true" />
                     <span>{studioConfig.whatsappDisplay}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
@@ -264,8 +264,8 @@ export function ContactPage() {
           </Reveal>
 
           <Reveal delay={0.05}>
-            <div className="space-y-4 pb-8 border-b border-[#242522]/12">
-              <h2 className="font-index text-xs tracking-[0.14em] uppercase text-[#6A745C]">
+            <div className="space-y-4 pb-8 border-b border-[#F3E6D8]/12">
+              <h2 className="font-index text-xs tracking-[0.14em] uppercase text-[#C68642]">
                 Social & Code
               </h2>
               <ul className="space-y-2.5 text-sm">
@@ -275,10 +275,10 @@ export function ContactPage() {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-between w-full py-1 text-[#242522] hover:text-[#6A745C] transition-colors"
+                      className="inline-flex items-center justify-between w-full py-1 text-[#F3E6D8] hover:text-[#C68642] transition-colors"
                     >
                       <span>{social.label}</span>
-                      <span className="font-index text-xs text-[#66635B] flex items-center gap-1">
+                      <span className="font-index text-xs text-[#C9B19B] flex items-center gap-1">
                         {social.handle}
                         <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
@@ -291,22 +291,22 @@ export function ContactPage() {
 
           {/* Direct Booking & Transfer Callout */}
           <Reveal delay={0.1}>
-            <div className="border border-[#242522]/14 bg-[#EAE3D5]/75 p-6 space-y-3 text-xs text-[#66635B] leading-relaxed">
-              <div className="flex items-center gap-2 text-[#6A745C] font-index uppercase tracking-[0.1em]">
+            <div className="border border-[#F3E6D8]/14 bg-[#2A1C13]/85 p-6 space-y-3 text-xs text-[#C9B19B] leading-relaxed">
+              <div className="flex items-center gap-2 text-[#C68642] font-index uppercase tracking-[0.1em]">
                 <Landmark className="w-4 h-4" aria-hidden="true" />
                 <span>Ready to lock a build slot?</span>
               </div>
               <p>
                 Skip back-and-forth by choosing a package on the Booking page and completing a
                 manual deposit transfer to {studioConfig.bankTransfer.bankName} (
-                <span className="font-index text-[#242522]">
+                <span className="font-index text-[#F3E6D8]">
                   {studioConfig.bankTransfer.accountNumber}
                 </span>
                 ).
               </p>
               <Link
                 to="/book"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#242522] hover:text-[#6A745C] pt-1"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#F3E6D8] hover:text-[#C68642] pt-1"
               >
                 <span>Go to Booking Page</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -320,16 +320,16 @@ export function ContactPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="border border-[#242522]/14 bg-[#EAE3D5]/55 p-6 sm:p-10 space-y-7"
+            className="border border-[#F3E6D8]/14 bg-[#2A1C13]/75 p-6 sm:p-10 space-y-7"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {/* Name */}
               <div className="space-y-2">
                 <label
                   htmlFor="contact-name"
-                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
                 >
-                  Name <span className="text-[#6A745C]">*</span>
+                  Name <span className="text-[#C68642]">*</span>
                 </label>
                 <input
                   id="contact-name"
@@ -343,10 +343,10 @@ export function ContactPage() {
                   }}
                   placeholder="Your full name"
                   aria-invalid={Boolean(errors.name)}
-                  className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] placeholder:text-[#66635B]/70 focus:outline-none focus:border-[#242522]"
+                  className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#9E8168] focus:outline-none focus:border-[#C68642]"
                 />
                 {errors.name && (
-                  <p role="alert" className="text-xs text-[#9B2C2C]">
+                  <p role="alert" className="text-xs text-[#F2A399]">
                     {errors.name}
                   </p>
                 )}
@@ -356,9 +356,9 @@ export function ContactPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="contact-email"
-                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
                 >
-                  Email Address <span className="text-[#6A745C]">*</span>
+                  Email Address <span className="text-[#C68642]">*</span>
                 </label>
                 <input
                   id="contact-email"
@@ -372,10 +372,10 @@ export function ContactPage() {
                   }}
                   placeholder="you@company.com"
                   aria-invalid={Boolean(errors.email)}
-                  className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] placeholder:text-[#66635B]/70 focus:outline-none focus:border-[#242522]"
+                  className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#9E8168] focus:outline-none focus:border-[#C68642]"
                 />
                 {errors.email && (
-                  <p role="alert" className="text-xs text-[#9B2C2C]">
+                  <p role="alert" className="text-xs text-[#F2A399]">
                     {errors.email}
                   </p>
                 )}
@@ -387,9 +387,9 @@ export function ContactPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="contact-company"
-                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
                 >
-                  Business or Company <span className="text-[#66635B] font-normal">(Optional)</span>
+                  Business or Company <span className="text-[#C9B19B] font-normal">(Optional)</span>
                 </label>
                 <input
                   id="contact-company"
@@ -398,23 +398,23 @@ export function ContactPage() {
                   value={form.company}
                   onChange={(e) => setForm((prev) => ({ ...prev, company: e.target.value }))}
                   placeholder="Salon, restaurant, shop, or brand name"
-                  className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] placeholder:text-[#66635B]/70 focus:outline-none focus:border-[#242522]"
+                  className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#9E8168] focus:outline-none focus:border-[#C68642]"
                 />
               </div>
 
               <div className="space-y-2">
                 <label
                   htmlFor="contact-type"
-                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                  className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
                 >
-                  Project Type <span className="text-[#6A745C]">*</span>
+                  Project Type <span className="text-[#C68642]">*</span>
                 </label>
                 <select
                   id="contact-type"
                   name="projectType"
                   value={form.projectType}
                   onChange={(e) => setForm((prev) => ({ ...prev, projectType: e.target.value }))}
-                  className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] focus:outline-none focus:border-[#242522]"
+                  className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] focus:outline-none focus:border-[#C68642]"
                 >
                   {projectTypes.map((type) => (
                     <option key={type} value={type}>
@@ -429,17 +429,17 @@ export function ContactPage() {
             <div className="space-y-2">
               <label
                 htmlFor="contact-budget"
-                className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
               >
                 Estimated Package / Scope{' '}
-                <span className="text-[#66635B] font-normal">(Optional)</span>
+                <span className="text-[#C9B19B] font-normal">(Optional)</span>
               </label>
               <select
                 id="contact-budget"
                 name="budget"
                 value={form.budget}
                 onChange={(e) => setForm((prev) => ({ ...prev, budget: e.target.value }))}
-                className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] focus:outline-none focus:border-[#242522]"
+                className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] focus:outline-none focus:border-[#C68642]"
               >
                 {budgetOptions.map((opt) => (
                   <option key={opt} value={opt}>
@@ -453,9 +453,9 @@ export function ContactPage() {
             <div className="space-y-2">
               <label
                 htmlFor="contact-description"
-                className="block text-xs font-medium uppercase tracking-[0.08em] text-[#242522]"
+                className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F3E6D8]"
               >
-                Project Description <span className="text-[#6A745C]">*</span>
+                Project Description <span className="text-[#C68642]">*</span>
               </label>
               <textarea
                 id="contact-description"
@@ -470,10 +470,10 @@ export function ContactPage() {
                 }}
                 placeholder="Describe what you are building, key features (e.g. booking calendar, 30% deposits, online menu, admin dashboard), and your target launch window..."
                 aria-invalid={Boolean(errors.description)}
-                className="w-full px-4 py-3 text-sm bg-[#F3EFE6] border border-[#242522]/18 text-[#242522] placeholder:text-[#66635B]/70 focus:outline-none focus:border-[#242522] resize-y"
+                className="w-full px-4 py-3 text-sm bg-[#1F140E] border border-[#F3E6D8]/18 text-[#F3E6D8] placeholder:text-[#9E8168] focus:outline-none focus:border-[#C68642] resize-y"
               />
               {errors.description && (
-                <p role="alert" className="text-xs text-[#9B2C2C]">
+                <p role="alert" className="text-xs text-[#F2A399]">
                   {errors.description}
                 </p>
               )}
@@ -483,9 +483,9 @@ export function ContactPage() {
             {submitState === 'submitted' && (
               <div
                 role="status"
-                className="border border-[#6A745C]/45 bg-[#F3EFE6] p-5 text-sm text-[#242522] space-y-1.5"
+                className="border border-[#C68642]/50 bg-[#1F140E] p-5 text-sm text-[#F3E6D8] space-y-1.5"
               >
-                <p className="font-index text-xs uppercase tracking-[0.1em] text-[#6A745C]">
+                <p className="font-index text-xs uppercase tracking-[0.1em] text-[#C68642]">
                   Enquiry Saved {enquiryRef ? `· ${enquiryRef}` : ''}
                 </p>
                 <p>
@@ -498,12 +498,12 @@ export function ContactPage() {
             {submitState === 'error' && (
               <div
                 role="alert"
-                className="border border-[#9B2C2C]/35 bg-[#9B2C2C]/8 p-4 space-y-2 text-sm text-[#7F1D1D]"
+                className="border border-[#E07A6B]/45 bg-[#9C4130]/20 p-4 space-y-2 text-sm text-[#F2A399]"
               >
                 <p>{errorMessage}</p>
                 <a
                   href={buildMailtoHref()}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] underline underline-offset-4 text-[#242522]"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.06em] underline underline-offset-4 text-[#F3E6D8]"
                 >
                   <span>Send via Email Client Instead</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -516,7 +516,7 @@ export function ContactPage() {
               <button
                 type="submit"
                 disabled={submitState === 'submitting'}
-                className="inline-flex items-center gap-2.5 px-7 py-4 text-xs font-semibold tracking-[0.08em] uppercase bg-[#242522] text-[#F3EFE6] hover:bg-[#6A745C] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2.5 px-7 py-4 text-xs font-semibold tracking-[0.08em] uppercase bg-[#F3E6D8] text-[#1F140E] hover:bg-[#C68642] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Send className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
@@ -528,7 +528,7 @@ export function ContactPage() {
                 href={studioConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#66635B] hover:text-[#242522] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.06em] uppercase text-[#C9B19B] hover:text-[#F3E6D8] transition-colors"
               >
                 <span>Or message on WhatsApp ({studioConfig.whatsappDisplay})</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
